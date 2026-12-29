@@ -14,7 +14,13 @@ test('Option A Nav & Shell: lean 3-tab mobile dock, 3 desktop links, hero specs,
   assert.match(html, /<a\s+href="#mainContent"\s+class="skip-link"/);
   assert.match(html, /<main\s+id="mainContent"/);
   assert.match(html, /id="scrollProgress"/);
-  assert.match(html, /<link\s+rel="icon"\s+type="image\/svg\+xml"/);
+  assert.equal(fs.existsSync(path.join(root, 'assets/ingraa-logo.jpg')), true, 'Missing assets/ingraa-logo.jpg');
+  assert.match(html, /<link\s+rel="icon"\s+type="image\/jpeg"\s+href="assets\/ingraa-logo\.jpg"/);
+  assert.match(html, /class="brand-mark"[\s\S]*?<img[^>]+src="assets\/ingraa-logo\.jpg"[^>]*width="862"[^>]*height="888"/);
+  assert.match(html, /class="account-avatar"[\s\S]*?<img[^>]+src="assets\/ingraa-logo\.jpg"[^>]*width="862"[^>]*height="888"/);
+  assert.doesNotMatch(html, /<div class="account-avatar"[^>]*>\s*<span>IS<\/span>/);
+  assert.match(css, /\.brand-mark img\s*\{[^}]*object-fit:\s*cover/);
+  assert.match(css, /\.account-avatar img\s*\{[^}]*object-fit:\s*cover/);
 
   // Desktop nav & mobile dock contain only the 3 painting showcase destinations
   const desktopNav = html.match(/<div\s+class="nav-links"[\s\S]*?<\/div>/)?.[0] || '';
