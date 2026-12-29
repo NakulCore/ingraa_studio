@@ -61,11 +61,11 @@
 ## 4. Point-by-Point Architecture & Feature Specification
 
 ### 4.1 Mobile-First Navigation & IRL Landing Flow (Points 3 & 7)
-- **Top Utility Bar:** Compact single-row header (`56px` mobile height) containing the `INGRAA STUDIO` wordmark link, Obsidian/Alabaster theme toggle (`44x44px`), and a compact `Share` / `Save` quick action button on mobile (or `Inquire` CTA on desktop `> 860px`). Remove the bare mobile hamburger menu and dropdown drawer.
+- **Top Utility Bar:** Compact single-row header (`56px` mobile height, `44px+` tap targets with `>= 8px` gap) containing the `INGRAA STUDIO` wordmark link, Obsidian/Alabaster theme toggle (`44x44px`), and one compact `Share` icon button (`44x44px`, `aria-label="Share INGRAA STUDIO"`, invoking `navigator.share` with clipboard URL fallback) on mobile `<= 860px` (or `Inquire` CTA on desktop `> 860px`). Remove the bare mobile hamburger menu and dropdown drawer.
 - **Mobile Bottom Thumb Dock (`<= 860px`):** Fixed bottom pill/bar with 4 primary destinations (`Works`, `About`, `Arch`, `Contact`), each `>= 44px` tall with icon + text label, active section indicator via `IntersectionObserver`, and `padding-bottom: env(safe-area-inset-bottom)`. Add corresponding bottom body padding on mobile so the dock never covers footer links or form inputs.
 - **Three-State Responsive Reflow:**
   - **Phone (`< 640px`):** Single-column stacked sections, horizontal `scroll-snap-type: x proximity` rails for filter pills and architecture project tabs, compact hero without `100svh` lock (`min-height: auto`), and bottom-sheet drawer for Inquiry.
-  - **Tablet / Small Laptop (`640px - 1040px`):** 2-column balanced grids (`view-plates` 2-col, `view-grid` 3-col, 2-col studio pillars & arch index), keeping horizontal snap unneeded where items fit cleanly.
+  - **Tablet / Small Laptop (`640px - 1040px`):** 2-column balanced grids (`view-plates` 2-col, `view-grid` 3-col, 2-col Two Disciplines overview & 2-col arch index), keeping horizontal snap unneeded where items fit cleanly.
   - **Desktop (`> 1040px`):** Full 12-column asymmetric editorial plates, 2-column split hero and studio dossier, 1.45fr/0.75fr Architecture console, and side-by-side Contact desk.
 - **Touch & Semantic Fixes:**
   - Every interactive button/link/filter/tab/close control meets `>= 44x44px` touch size (or `44px` hit box) with `>= 8px` spacing.
@@ -74,28 +74,30 @@
   - Lightbox supports horizontal touch swipe (`pointerdown`/`pointerup` or `touchstart`/`touchend` with horizontal threshold >= 48px) and deep-linking via URL hash (`#art=ig-001`, `#arch=ar-01`).
 
 ### 4.2 Compact IRL Hero & Upcoming Media Slots (Points 4, 7)
-- Remove the `EDITION 2026 / MONOCHROME ARCHIVE / clock` noise bar above the headline and the decorative floating `CURATOR'S PICK` pulse-dot chip on the hero image.
+- Remove the `EDITION 2026 / MONOCHROME ARCHIVE / clock` noise bar above the headline, the unmeaningful `01 Silent Palette` stat filler (keeping dynamic counts from `ARTWORKS.length` and `ARCH_PROJECTS.length` only where helpful), and the decorative floating `CURATOR'S PICK` pulse-dot chip on the hero image.
 - Lead directly with discipline context (`Fine Art & Spatial Architecture`), the `INGRAA STUDIO` display `h1`, a concise two-line studio welcome tailored to first-time IRL visitors, and immediate 44px+ action buttons (`Explore Works` and `Contact Studio`).
 - Keep the hero artwork (`assets/art-hero.jpg`, `864x1152`, `fetchpriority="high"`, eager) framed cleanly with explicit `width`/`height` attributes and an accessible `Inspect` button.
 
 ### 4.3 Expanded About, Studio Intro & Process (Point 4)
-- Expand `#studio` from a brief blurb into a structured **About & Practice** section containing:
-  1. **Studio Introduction & Media Slot:** Practice introduction, city/hours metadata from `STUDIO_CONFIG` (with marked `[PLACEHOLDER]` values), and an aspect-locked `4:5` studio/practice image container displaying a clean geometric architectural placeholder frame labeled `[STUDIO PHOTO SLOT: UPCOMING]` until a real photo path is supplied in `STUDIO_CONFIG.studioPhoto`.
-  2. **Two Disciplines Overview:** Concrete comparison of **Division I (Fine Art & Editions: plaster reliefs, charcoal/sumi works, basalt monoliths, silver gelatin)** and **Division II (Spatial Architecture: private residences, exhibition chambers, daylight studies)** with no generic equal-height 3-card template.
+- Expand `#studio` from a brief blurb into a structured **About & Practice** section and remove the legacy equal-height 3-card `.studio-pillars` grid (folding those core ideas of form, light, and archival permanence directly into the studio introduction narrative instead), containing:
+  1. **Studio Introduction & Media Slot:** Practice introduction, city/hours metadata from `STUDIO_CONFIG` (with marked `[PLACEHOLDER]` values), and an aspect-locked `4:5` (`864x1080` intrinsic dimensions) studio/practice image container displaying a clean geometric architectural placeholder frame labeled `[STUDIO PHOTO SLOT: UPCOMING]` until a real `studioPhoto` path is supplied in `STUDIO_CONFIG`.
+  2. **Two Disciplines Overview:** Concrete 2-column comparison of **Division I (Fine Art & Editions: plaster reliefs, charcoal/sumi works, basalt monoliths, silver gelatin)** and **Division II (Spatial Architecture: private residences, exhibition chambers, daylight studies)**.
   3. **Commission & Acquisition Flow:** Honest 4-stage workflow row list (`01 Inquiry & Brief`, `02 Viewing or Site Review`, `03 Material & Spatial Proposal`, `04 Fabrication & Handover`) explaining how visitors go from scanning a work to acquiring or commissioning.
   4. **Selected Exhibitions & Monographs Index:** Clean responsive ledger preserving existing Mumbai / Bengaluru / Monograph entries.
 - **Upcoming Photos Registry (`script.js`):** Centralize `STUDIO_CONFIG`, `ARTWORKS`, and `ARCH_PROJECTS` at the top of `script.js`. Include explicit `imageWidth`, `imageHeight`, and optional `placeholderLabel` support so adding upcoming photos (`studioPhoto` or new `ARTWORKS` / `ARCH_PROJECTS` entries) requires changing only data entries with zero layout shift.
 
 ### 4.4 Easy Dual-Surface Contact System (Point 2)
+- **Guarded `STUDIO_CONFIG` Placeholder Rules:** Unprovided fields (`email: null`, `whatsapp: null`, `phone: null`, `address: null`, `hours: null`, `founderBio: null`, `studioPhoto: null`) remain nullable in `STUDIO_CONFIG` alongside existing live values (`instagramHandle: '@ingraa.studio'`, `instagramUrl: 'https://instagram.com/ingraa.studio'`). Until a field is configured (non-null):
+  - Its direct external link (`Email`, `WhatsApp`, `Call`) renders visibly labeled `[PLACEHOLDER: Configure in STUDIO_CONFIG]` / `Coming soon` with `aria-disabled="true"` (preventing dead or fake external navigation per `antislop` R-26/R-38) and displays an informative toast if tapped.
+  - Once configured in `STUDIO_CONFIG`, live `mailto:`, `https://wa.me/...`, and `tel:` actions activate automatically with zero HTML or logic changes.
 - **Dedicated `#contact` Studio Desk Section:**
   - **Left Column (Instant Actions):**
-    - Quick Contact Links rendered from `STUDIO_CONFIG`: Email link (`mailto:`) + one-tap Copy Email button with confirmation status, WhatsApp/Direct Message placeholder link, Instagram link, and **Save Studio Contact (`.vcf`)** generator (creates and downloads a valid vCard 3.0 blob client-side), plus **Share Studio** button (`navigator.share` on mobile with clipboard URL fallback).
-    - Marked `[PLACEHOLDER]` indicator shown clearly next to unconfigured placeholder contact fields so nothing masquerades as verified live data.
+    - Quick Contact cards rendered from `STUDIO_CONFIG`: Email (`mailto:` + Copy Email button), WhatsApp (`wa.me:` slot), Direct Call (`tel:` slot), Instagram (`@ingraa.studio`), **Save Contact (`.vcf`)** generator (downloads a valid vCard 3.0 blob containing `INGRAA STUDIO`, current page URL, `@ingraa.studio` note, plus any configured `EMAIL`/`TEL`/`ADR` fields while omitting unconfigured ones), and **Share Studio** button (`navigator.share` on mobile with clipboard URL fallback).
   - **Right Column (Fast Inquiry Builder):**
     - One-tap **Intent Chips** (`Art Acquisition`, `Architecture Commission`, `Studio Visit`, `Press & Exhibitions`) that update the active context and pre-populate the brief prompt.
-    - Accessible form with visible `<label for>` elements, `16px` input font size (preventing mobile Safari zoom-on-focus), inline error banner + field highlighting, clear empty/validating/sent states, and realistic submission behavior: validates input, displays a structured summary card with a direct **"Open in Email App (`mailto:`)"** trigger and **"Copy Inquiry Brief"** button (no fake claim that an email server delivered it).
+    - Accessible form with visible `<label for>` elements, `16px` input font size (preventing mobile Safari zoom-on-focus), inline error banner + field highlighting, clear empty/validating/ready states, and honest submission behavior: validates input, displays a structured summary card with **`Copy Inquiry Brief`** (always active) and **`Open in Email App (mailto:)`** (active when `STUDIO_CONFIG.email` is configured, otherwise visibly labeled as waiting for studio email config).
 - **Mobile Bottom-Sheet / Desktop Slide-Over Inquiry Drawer (`#inquiryDrawer`):**
-  - Preserved for contextual inquiries launched directly from any Lightbox artwork (`Inquire About This Piece`) or Architecture project (`Request Project Dossier`), auto-filling division and reference code.
+  - Preserved for contextual inquiries launched directly from any Lightbox artwork (`Inquire About This Piece`) or Architecture project (`Request Project Dossier`), auto-filling division and reference code and sharing the exact same validation, summary card, Copy Brief, and `mailto:` handoff as `#contact`.
   - On viewports `<= 760px`, slides up from the bottom (`max-height: 88dvh`, rounded top corners, grab handle visual, `env(safe-area-inset-bottom)` padding, and `scrollIntoView` on focused fields so the soft keyboard never obscures inputs).
   - Implements full modal focus management: traps `Tab` inside the active dialog, closes on `Escape` or backdrop click, and restores focus to the triggering element on close.
 
@@ -127,3 +129,11 @@ Before marking the implementation complete:
    - Confirm zero horizontal overflow (`scrollWidth <= innerWidth`) across all widths.
    - Click/tap through every control: bottom dock links, theme toggle, Share/Save Contact `.vcf`, gallery view switch (`Plates` / `Account Grid`), category filters + `Saved` empty state reset, card bookmark buttons, Lightbox open/prev/next/swipe/close/`Escape`, Architecture tabs + CAD/Matrix modes + solar slider, inline `#contact` intent chips + copy email + form validation/submit, and Inquiry bottom-sheet open/submit/`Escape`.
    - Confirm zero console errors and verify keyboard-only `Tab` traversal + visible focus outlines.
+
+---
+
+## 7. Builder Calls Made
+
+- **Guarded `STUDIO_CONFIG` placeholders:** Unconfigured contact slots (`email`, `whatsapp`, `phone`) stay `null` and render clearly labeled placeholder states (`aria-disabled="true"`) rather than firing broken `mailto:`/`tel:` links, while `.vcf` card download, `Share Studio`, and `Copy Inquiry Brief` work live out of the box.
+- **Removed `.studio-pillars` 3-card grid:** Merged those core ethos notes into the expanded Studio Introduction alongside the 2-column Two Disciplines overview so `#studio` avoids an equal-height 3-card template and maintains clean 2-column tablet reflow.
+- **Mobile header quick action (`Share`):** Put a single `44x44px` `Share` icon button in the slim mobile top utility bar (preserving a clean single-row header at `375px`) and placed `Save Contact (.vcf)` inside the `#contact` Studio Desk reachable in one tap from the bottom dock.
