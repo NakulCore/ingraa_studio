@@ -195,7 +195,7 @@ test('Antislop, Performance & A11y Guards: em-dash zero, backdrop cap, dynamic f
 
   assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/);
   assert.match(css, /\.brand-pill\s*\{[^}]*min-height:\s*44px/);
-  assert.match(css, /\.chip-bottom-left\s*\{[^}]*bottom:\s*132px/);
+  assert.doesNotMatch(html, /class="floating-glass-chip chip-bottom-left"/);
   assert.match(css, /\.view-grid \.art-card-meta\s*\{[^}]*pointer-events:\s*none/);
   assert.match(css, /\.view-grid \.art-card-sub\s*\{[^}]*white-space:\s*normal/);
   assert.match(css, /scroll-padding-bottom:/);
@@ -246,4 +246,37 @@ test('Review fixes: Saved-modal focus lock, Alabaster AA contrast, visible previ
   assert.doesNotMatch(html, /<h4>Inquiry Brief Ready<\/h4>/);
   assert.equal(fs.existsSync(path.join(root, 'assets/arch-house-silence.jpg')), false);
   assert.equal(fs.existsSync(path.join(root, 'assets/arch-monolith-pavilion.jpg')), false);
+});
+
+test('Hero Picture Scroller & Aligned Gallery Grid: prev/next hero scrolling and uncropped uniform gallery alignment', () => {
+  const html = readRepoFile('index.html');
+  const css = readRepoFile('styles.css');
+  const js = readRepoFile('script.js');
+
+  // Interactive Hero picture scroller controls & live counter
+  for (const id of [
+    'heroMediaStage',
+    'heroImg',
+    'heroPlateMeta',
+    'heroPlateTitle',
+    'heroInspectBtn',
+    'heroPrevBtn',
+    'heroNextBtn',
+    'heroSlideCounter'
+  ]) {
+    assert.ok(html.includes(`id="${id}"`), `Missing #${id} in index.html`);
+  }
+
+  assert.match(css, /\.hero-img-wrap img\s*\{[^}]*object-fit:\s*contain/);
+  assert.match(js, /function setHeroArtwork\(/);
+  assert.match(js, /heroPrevBtn/);
+  assert.match(js, /heroNextBtn/);
+
+  // Equal-row gallery alignment: no staggered margin-top offsets or asymmetrical span height mismatches,
+  // and main gallery frames render uncropped with object-fit: contain inside a uniform 4 / 5 matte
+  assert.match(css, /\.gallery-stage\.view-plates\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+  assert.doesNotMatch(css, /margin-top:\s*48px/);
+  assert.doesNotMatch(css, /\.view-plates\s+\.art-card\[data-span=/);
+  assert.match(css, /\.view-plates\s+\.art-img-box\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*5/);
+  assert.match(css, /\.view-plates\s+\.art-img-box img\s*\{[^}]*object-fit:\s*contain/);
 });

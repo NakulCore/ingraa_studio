@@ -98,25 +98,25 @@
         </div>
 
         <div class="hero-visual reveal" style="--delay: 140ms;">
-          <figure class="hero-glass-frame">
-            <div class="hero-img-wrap">
-              <img src="assets/art-traditional-warrior.jpg" width="2048" height="2645" fetchpriority="high" alt="Traditional Warrior (Palyagara) full-length handpainting on golden ochre canvas by INGRAA STUDIO" loading="eager" />
+          <figure class="hero-glass-frame" aria-label="Featured artworks switcher">
+            <div class="hero-img-wrap" id="heroMediaStage">
+              <img id="heroImg" src="assets/art-traditional-warrior.jpg" width="2048" height="2645" fetchpriority="high" alt="Traditional Warrior (Palyagara) full-length handpainting on golden ochre canvas by INGRAA STUDIO" loading="eager" />
+              <button type="button" class="hero-nav hero-prev icon-glass-btn" id="heroPrevBtn" aria-label="Previous featured artwork">&#8592;</button>
+              <button type="button" class="hero-nav hero-next icon-glass-btn" id="heroNextBtn" aria-label="Next featured artwork">&#8594;</button>
             </div>
             <figcaption class="hero-plate-overlay">
-              <div>
-                <span class="mono-micro">FEATURED · IG-001</span>
-                <strong>Traditional Warrior (Palyagara)</strong>
+              <div class="hero-plate-copy">
+                <div class="hero-plate-kicker">
+                  <span class="mono-micro" id="heroPlateMeta">FEATURED · IG-001</span>
+                  <span class="mono-micro hero-slide-counter" id="heroSlideCounter">01 / 13</span>
+                </div>
+                <strong id="heroPlateTitle">Traditional Warrior (Palyagara)</strong>
               </div>
-              <button type="button" class="pill-inspect" data-open-art="0" aria-label="Inspect Traditional Warrior (Palyagara)">
+              <button type="button" class="pill-inspect" id="heroInspectBtn" data-open-art="0" aria-label="Inspect Traditional Warrior (Palyagara)">
                 Inspect
               </button>
             </figcaption>
           </figure>
-
-          <a href="#contact" class="floating-glass-chip chip-bottom-left">
-            <span class="mono-micro">COMMISSIONS</span>
-            <strong>Custom Paintings</strong>
-          </a>
         </div>
       </div>
     </section>

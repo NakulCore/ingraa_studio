@@ -16,6 +16,7 @@
   let savedIds = loadSavedIds();
   let activeFilter = 'all';
   let activeView = 'plates';
+  let heroArtworkIndex = 0;
   let activeLightboxIndex = 0;
   let activeScrollArtwork = ARTWORKS[0] || null;
   let cardAmbienceObserver = null;
@@ -29,6 +30,15 @@
   const themeToggle = document.getElementById('themeToggle');
   const mobileShareBtn = document.getElementById('mobileShareBtn');
   const scrollProgress = document.getElementById('scrollProgress');
+
+  const heroMediaStage = document.getElementById('heroMediaStage');
+  const heroImg = document.getElementById('heroImg');
+  const heroPlateMeta = document.getElementById('heroPlateMeta');
+  const heroSlideCounter = document.getElementById('heroSlideCounter');
+  const heroPlateTitle = document.getElementById('heroPlateTitle');
+  const heroInspectBtn = document.getElementById('heroInspectBtn');
+  const heroPrevBtn = document.getElementById('heroPrevBtn');
+  const heroNextBtn = document.getElementById('heroNextBtn');
 
   const galleryStage = document.getElementById('galleryStage');
   const emptySavedState = document.getElementById('emptySavedState');
@@ -239,6 +249,71 @@
     }
   }
 
+  function setHeroArtwork(index) {
+    if (ARTWORKS.length === 0) return;
+    heroArtworkIndex = (index + ARTWORKS.length) % ARTWORKS.length;
+    const art = ARTWORKS[heroArtworkIndex];
+    if (heroImg) {
+      heroImg.src = art.image;
+      heroImg.width = art.imageWidth;
+      heroImg.height = art.imageHeight;
+      heroImg.alt = art.alt;
+    }
+    if (heroPlateMeta) {
+      heroPlateMeta.textContent = `FEATURED · ${art.code}`;
+    }
+    if (heroSlideCounter) {
+      heroSlideCounter.textContent = `${pad2(heroArtworkIndex + 1)} / ${pad2(ARTWORKS.length)}`;
+    }
+    if (heroPlateTitle) {
+      heroPlateTitle.textContent = art.title;
+    }
+    if (heroInspectBtn) {
+      heroInspectBtn.dataset.openArt = String(heroArtworkIndex);
+      heroInspectBtn.setAttribute('aria-label', `Inspect ${art.title}`);
+    }
+    activeScrollArtwork = art;
+    if (lightboxModal.hidden) {
+      applyAmbience(art);
+    }
+  }
+
+  if (heroPrevBtn) {
+    heroPrevBtn.addEventListener('click', () => setHeroArtwork(heroArtworkIndex - 1));
+  }
+  if (heroNextBtn) {
+    heroNextBtn.addEventListener('click', () => setHeroArtwork(heroArtworkIndex + 1));
+  }
+  if (heroMediaStage) {
+    let heroTouchX = 0;
+    let heroTouchY = 0;
+    let heroWheelLock = false;
+
+    heroMediaStage.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        heroTouchX = e.touches[0].clientX;
+        heroTouchY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+    heroMediaStage.addEventListener('touchend', (e) => {
+      if (e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - heroTouchX;
+      const dy = e.changedTouches[0].clientY - heroTouchY;
+      if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        setHeroArtwork(heroArtworkIndex + (dx < 0 ? 1 : -1));
+      }
+    }, { passive: true });
+    heroMediaStage.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) >= 18) {
+        e.preventDefault();
+        if (heroWheelLock) return;
+        heroWheelLock = true;
+        setHeroArtwork(heroArtworkIndex + (e.deltaX > 0 ? 1 : -1));
+        setTimeout(() => { heroWheelLock = false; }, 260);
+      }
+    }, { passive: false });
+  }
+
   function applyAmbience(art) {
     const ambience = (art && art.ambience) || {};
     const accent = ambience.accent || '#d8a236';
@@ -271,7 +346,7 @@
         });
         if (!bestEntry) return;
         if (bestEntry.target.id === 'top') {
-          activeScrollArtwork = ARTWORKS[0];
+          activeScrollArtwork = ARTWORKS[heroArtworkIndex] || ARTWORKS[0];
           applyAmbience(activeScrollArtwork);
           return;
         }
@@ -1119,7 +1194,7 @@
   if (heroWorksEl) heroWorksEl.textContent = pad2(ARTWORKS.length);
   if (heroMediaEl) heroMediaEl.textContent = pad2(mediaCount);
 
-  applyAmbience(ARTWORKS[0]);
+  setHeroArtwork(0);
   updateSavedCounter();
   renderGallery();
   renderStudioAbout();
