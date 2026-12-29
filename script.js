@@ -121,10 +121,31 @@
   });
 
   // Header Scroll State, Section Spy & Native Share
+  function setNavActive(targetId) {
+    navLinks.forEach((link) => {
+      const active = Boolean(targetId) && link.dataset.section === targetId;
+      link.classList.toggle('is-active', active);
+      if (active) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+    dockLinks.forEach((link) => {
+      const active = Boolean(targetId) && link.dataset.section === targetId;
+      link.classList.toggle('is-active', active);
+      if (active) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  }
+
   async function shareStudio() {
     const shareData = {
       title: STUDIO_CONFIG.name || 'INGRAA STUDIO',
-      text: STUDIO_CONFIG.disciplineSummary || 'Monochrome art & spatial architecture by INGRAA STUDIO.',
+      text: STUDIO_CONFIG.disciplineSummary || 'Original handpaintings and custom commissions by INGRAA STUDIO.',
       url: window.location.href
     };
     if (navigator.share) {
@@ -156,18 +177,12 @@
   if ('IntersectionObserver' in window) {
     const spy = new IntersectionObserver((entries) => {
       if ((window.scrollY || 0) < 160) {
-        navLinks.forEach((link) => link.classList.remove('is-active'));
-        dockLinks.forEach((link) => link.classList.remove('is-active'));
+        setNavActive(null);
         return;
       }
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          navLinks.forEach((link) => {
-            link.classList.toggle('is-active', link.dataset.section === entry.target.id);
-          });
-          dockLinks.forEach((link) => {
-            link.classList.toggle('is-active', link.dataset.section === entry.target.id);
-          });
+          setNavActive(entry.target.id);
         }
       });
     }, { rootMargin: '-34% 0px -48% 0px' });
@@ -206,11 +221,13 @@
     updateSavedCounter();
     if (activeFilter === 'saved') {
       renderGallery();
-      const firstSave = galleryStage.querySelector('[data-save-id]');
-      if (firstSave) {
-        firstSave.focus();
-      } else if (resetFilterBtn && !emptySavedState.hidden) {
-        resetFilterBtn.focus();
+      if (lightboxModal.hidden) {
+        const firstSave = galleryStage.querySelector('[data-save-id]');
+        if (firstSave) {
+          firstSave.focus();
+        } else if (resetFilterBtn && !emptySavedState.hidden) {
+          resetFilterBtn.focus();
+        }
       }
     } else {
       updateGallerySaveButtons();
@@ -294,22 +311,23 @@
     galleryStage.innerHTML = items.map((art) => {
       const idx = ARTWORKS.findIndex((a) => a.id === art.id);
       const isSaved = savedIds.includes(art.id);
+      const codeMeta = `${art.code} · ${art.year}${art.placeholderPhoto ? ' · PREVIEW' : ''}`;
       return `
         <article class="art-card" data-span="${art.span}" data-aspect="${art.aspect}">
           <button type="button" class="art-card-trigger" data-open-art="${idx}" aria-label="Open ${art.title} (${art.code})">
-            <div class="art-img-box">
+            <span class="art-img-box">
               <img src="${art.image}" width="${art.imageWidth}" height="${art.imageHeight}" alt="${art.alt}" loading="lazy" />
-            </div>
-            <div class="art-card-meta">
-              <div>
-                <span class="mono-micro">${art.code} · ${art.year}</span>
-                <h3>${art.title}</h3>
-              </div>
-              <div class="art-card-right">
+            </span>
+            <span class="art-card-meta">
+              <span class="art-card-left">
+                <span class="mono-micro">${codeMeta}</span>
+                <span class="art-card-title">${art.title}</span>
+              </span>
+              <span class="art-card-right">
                 <span class="art-card-sub">${art.categoryLabel}</span>
                 <span class="card-availability">${art.availability || 'Available'}</span>
-              </div>
-            </div>
+              </span>
+            </span>
           </button>
           <button type="button" class="card-save-btn ${isSaved ? 'is-saved' : ''}" data-save-id="${art.id}" aria-label="${isSaved ? 'Remove bookmark for' : 'Bookmark'} ${art.title}" aria-pressed="${isSaved}">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -414,7 +432,7 @@
     lightboxImg.width = art.imageWidth;
     lightboxImg.height = art.imageHeight;
     lightboxImg.alt = art.alt;
-    lbCode.textContent = art.code;
+    lbCode.textContent = art.placeholderPhoto ? `${art.code} · PREVIEW PHOTO` : art.code;
     lbTitle.textContent = art.title;
     lbCategory.textContent = art.categoryLabel;
     lbNote.textContent = art.note;
@@ -451,8 +469,17 @@
     if (window.location.hash.startsWith('#art=') && window.history && window.history.replaceState) {
       window.history.replaceState(null, '', '#collection');
     }
-    if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
+    if (lastFocusedTrigger && lastFocusedTrigger.isConnected && typeof lastFocusedTrigger.focus === 'function') {
       lastFocusedTrigger.focus();
+    } else {
+      const fallbackTrigger =
+        galleryStage.querySelector(`[data-open-art="${activeLightboxIndex}"]`) ||
+        galleryStage.querySelector('[data-open-art]') ||
+        (resetFilterBtn && !emptySavedState.hidden ? resetFilterBtn : null) ||
+        document.querySelector(`.filter-pill[data-filter="${activeFilter}"]`);
+      if (fallbackTrigger && typeof fallbackTrigger.focus === 'function') {
+        fallbackTrigger.focus();
+      }
     }
     lastFocusedTrigger = null;
   }
@@ -495,6 +522,14 @@
 
   if (lbDetailBtn) {
     lbDetailBtn.addEventListener('click', toggleDetailZoom);
+  }
+
+  if (lightboxImg) {
+    lightboxImg.addEventListener('click', () => {
+      if (lightboxMedia && lightboxMedia.classList.contains('is-detail-zoom')) {
+        resetDetailZoom();
+      }
+    });
   }
 
   lbSaveBtn.addEventListener('click', () => {
@@ -852,8 +887,17 @@
       releaseFocusTrap();
       releaseFocusTrap = null;
     }
-    if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
+    if (lastFocusedTrigger && lastFocusedTrigger.isConnected && typeof lastFocusedTrigger.focus === 'function') {
       lastFocusedTrigger.focus();
+    } else {
+      const fallbackTrigger =
+        galleryStage.querySelector(`[data-open-art="${activeLightboxIndex}"]`) ||
+        galleryStage.querySelector('[data-open-art]') ||
+        (resetFilterBtn && !emptySavedState.hidden ? resetFilterBtn : null) ||
+        document.querySelector(`.filter-pill[data-filter="${activeFilter}"]`);
+      if (fallbackTrigger && typeof fallbackTrigger.focus === 'function') {
+        fallbackTrigger.focus();
+      }
     }
     lastFocusedTrigger = null;
   }
@@ -929,8 +973,7 @@
       siteHeader.classList.toggle('is-scrolled', scrollY > 40);
 
       if (scrollY < 160) {
-        navLinks.forEach((link) => link.classList.remove('is-active'));
-        dockLinks.forEach((link) => link.classList.remove('is-active'));
+        setNavActive(null);
       }
 
       if (scrollProgress) {

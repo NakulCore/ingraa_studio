@@ -203,3 +203,39 @@ test('Antislop, Performance & A11y Guards: em-dash zero, backdrop cap, dynamic f
   assert.match(js, /requestAnimationFrame/);
   assert.match(js, /prefers-reduced-motion:\s*reduce/);
 });
+
+test('Review fixes: Saved-modal focus lock, Alabaster AA contrast, visible previews, mobile wrap, and cleanup', () => {
+  const html = readRepoFile('index.html');
+  const css = readRepoFile('styles.css');
+  const js = readRepoFile('script.js');
+
+  // 1. toggleSave never steals focus while Lightbox is open & closeLightbox handles detached trigger
+  assert.match(js, /if\s*\(activeFilter\s*===\s*'saved'\)[\s\S]*if\s*\(lightboxModal\.hidden\)/);
+  assert.match(js, /lastFocusedTrigger\s*&&\s*lastFocusedTrigger\.isConnected/);
+
+  // 2. Alabaster Index Grid availability contrast & no low-opacity dimming on disabled contact/summary controls
+  assert.match(css, /\.view-grid \.art-card-meta \.card-availability\s*\{[^}]*color:\s*rgba\(245,\s*245,\s*247,/);
+  assert.doesNotMatch(css, /\.contact-action-card\[aria-disabled="true"\]\s*\{[^}]*opacity:\s*0\.85/);
+  assert.doesNotMatch(css, /\.summary-actions\s+a\[aria-disabled="true"\]\s*\{[^}]*opacity:\s*0\.7/);
+  assert.match(css, /\.contact-copy-btn\[aria-disabled="true"\]\s*\{[^}]*border-style:\s*dashed/);
+
+  // 3. placeholderPhoto surfaced honestly on hero, gallery cards, and Lightbox
+  assert.match(html, /PREVIEW SLOT 01/);
+  assert.match(js, /art\.placeholderPhoto\s*\?\s*'[^']*PREVIEW[^']*'\s*:/);
+
+  // 4. Mobile 320px wrap & sticky mobile Lightbox close + compact info padding
+  assert.match(css, /\.contact-action-main strong\s*\{[^}]*overflow-wrap:\s*anywhere/);
+  assert.match(css, /\.lightbox-glass[\s\S]*\.modal-close\s*\{[^}]*position:\s*sticky/);
+  assert.match(css, /\.lightbox-info\s*\{\s*padding:\s*20px\s+18px/);
+  assert.match(css, /\.footer-links a,\s*\.footer-btn-link\s*\{[^}]*min-height:\s*44px/);
+
+  // 5-8. Cleanup of dead fallback copy, unused CSS/assets, semantic button phrasing, zoom-out click, aria-current
+  assert.doesNotMatch(js, /spatial architecture/i);
+  assert.doesNotMatch(css, /\.btn-arrow\b|\.hero-meta-bar\b|\.meta-dot\b|\.frame-shine\b|\.hud-dot\b/);
+  assert.doesNotMatch(js, /<button[^>]+class="art-card-trigger"[\s\S]*?<h3/);
+  assert.match(js, /lightboxImg\.addEventListener\('click'/);
+  assert.match(js, /aria-current/);
+  assert.doesNotMatch(html, /<h4>Inquiry Brief Ready<\/h4>/);
+  assert.equal(fs.existsSync(path.join(root, 'assets/arch-house-silence.jpg')), false);
+  assert.equal(fs.existsSync(path.join(root, 'assets/arch-monolith-pavilion.jpg')), false);
+});
