@@ -14,10 +14,10 @@ test('Option A Nav & Shell: lean 3-tab mobile dock, 3 desktop links, hero specs,
   assert.match(html, /<a\s+href="#mainContent"\s+class="skip-link"/);
   assert.match(html, /<main\s+id="mainContent"/);
   assert.match(html, /id="scrollProgress"/);
-  assert.equal(fs.existsSync(path.join(root, 'assets/ingraa-logo.jpg')), true, 'Missing assets/ingraa-logo.jpg');
-  assert.match(html, /<link\s+rel="icon"\s+type="image\/jpeg"\s+href="assets\/ingraa-logo\.jpg"/);
-  assert.match(html, /class="brand-mark"[\s\S]*?<img[^>]+src="assets\/ingraa-logo\.jpg"[^>]*width="862"[^>]*height="888"/);
-  assert.match(html, /class="account-avatar"[\s\S]*?<img[^>]+src="assets\/ingraa-logo\.jpg"[^>]*width="862"[^>]*height="888"/);
+  assert.equal(fs.existsSync(path.join(root, 'assets/ingraa-logo.webp')), true, 'Missing assets/ingraa-logo.webp');
+  assert.match(html, /<link\s+rel="icon"\s+type="image\/webp"\s+href="assets\/ingraa-logo\.webp"/);
+  assert.match(html, /class="brand-mark"[\s\S]*?<img[^>]+src="assets\/ingraa-logo\.webp"[^>]*width="256"[^>]*height="264"/);
+  assert.match(html, /class="account-avatar"[\s\S]*?<img[^>]+src="assets\/ingraa-logo\.webp"[^>]*width="256"[^>]*height="264"/);
   assert.doesNotMatch(html, /<div class="account-avatar"[^>]*>\s*<span>IS<\/span>/);
   assert.match(css, /\.brand-mark img\s*\{[^}]*object-fit:\s*cover/);
   assert.match(css, /\.account-avatar img\s*\{[^}]*object-fit:\s*cover/);
@@ -42,17 +42,17 @@ test('Option A Nav & Shell: lean 3-tab mobile dock, 3 desktop links, hero specs,
   assert.doesNotMatch(css, /\.arch-section\b|\.arch-console\b|\.cad-overlay\b|\.solar-slider-wrap\b/);
   assert.doesNotMatch(js, /renderArchNav|renderArchProject|updateSolarStudy|updateArchNavSelection|ARCH_PROJECTS/);
 
-  // Hero artwork dimensions, fetchpriority, and real media breakdown stat
-  const heroImgTag = html.match(/<img[^>]+src="assets\/art-traditional-warrior\.jpg"[^>]*>/)?.[0] || '';
-  assert.ok(heroImgTag.length > 0, 'Missing real hero artwork image tag');
-  assert.match(heroImgTag, /width="2048"/);
-  assert.match(heroImgTag, /height="2645"/);
+  // Hero artwork WebP dimensions, fetchpriority, and real media breakdown stat
+  const heroImgTag = html.match(/<img[^>]+src="assets\/art-traditional-warrior\.webp"[^>]*>/)?.[0] || '';
+  assert.ok(heroImgTag.length > 0, 'Missing optimized hero WebP image tag');
+  assert.match(heroImgTag, /width="\d+"/);
+  assert.match(heroImgTag, /height="\d+"/);
   assert.match(heroImgTag, /fetchpriority="high"/);
   assert.doesNotMatch(heroImgTag, /loading="lazy"/);
   assert.match(html, /id="heroMediaCount"/);
 });
 
-test('True Color, Painting Categories & Artwork-Matched Translucent Ambience Engine', () => {
+test('True Color, Painting Categories & GPU-Composited Ambience Engine', () => {
   const html = readRepoFile('index.html');
   const css = readRepoFile('styles.css');
   const js = readRepoFile('script.js');
@@ -60,12 +60,16 @@ test('True Color, Painting Categories & Artwork-Matched Translucent Ambience Eng
   // Paintings render in true color with zero grayscale CSS filter
   assert.doesNotMatch(css, /grayscale\(/i);
 
-  // Translucent ambience wash driven by --ambience-glow and scroll/Lightbox active artwork
+  // GPU opacity crossfade layers for artwork ambience (no expensive root var mutation or SVG grain blend)
   assert.match(html, /id="ambienceWash"/);
-  assert.match(css, /--ambience-glow:/);
+  assert.match(html, /id="ambienceLayerA"/);
+  assert.match(html, /id="ambienceLayerB"/);
+  assert.doesNotMatch(html, /class="grain-layer"/);
+  assert.doesNotMatch(css, /feTurbulence/);
   assert.match(css, /\.ambience-wash\s*\{/);
+  assert.match(css, /\.ambience-layer\s*\{[^}]*transition:\s*opacity/);
+  assert.doesNotMatch(js, /htmlEl\.style\.setProperty\('--ambience-glow'/);
   assert.match(js, /function applyAmbience\(/);
-  assert.match(js, /--ambience-glow/);
 
   // Filter bar uses role="group" + aria-pressed matching real collection media & B&W works
   assert.doesNotMatch(html, /class="filter-bar"[^>]*role="tablist"/);
@@ -190,8 +194,11 @@ test('Antislop, Performance & A11y Guards: em-dash zero, backdrop cap, dynamic f
   assert.equal(css.includes('\u2014'), false, 'Found em dash in styles.css');
   assert.equal(js.includes('\u2014'), false, 'Found em dash in script.js');
 
+  // Only overlay modals use backdrop-filter; persistent scroll chrome has 0 blur for 60fps mobile scroll
   const backdropMatches = css.match(/^\s*backdrop-filter:/gm) || [];
-  assert.ok(backdropMatches.length <= 2, `Expected <= 2 backdrop-filter rules, found ${backdropMatches.length}`);
+  assert.ok(backdropMatches.length <= 1, `Expected <= 1 backdrop-filter rule, found ${backdropMatches.length}`);
+  const headWithoutNoscript = html.replace(/<noscript>[\s\S]*?<\/noscript>/gi, '');
+  assert.doesNotMatch(headWithoutNoscript, /fonts\.googleapis\.com[^>]*rel="stylesheet"(?![^>]*media="print")/);
   assert.doesNotMatch(css, /@keyframes\s+(driftA|driftB|pulseSoft|scanLine)/);
   assert.doesNotMatch(css, /^\s*\.orb\b/m);
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
@@ -286,4 +293,10 @@ test('Hero Picture Scroller & Aligned Gallery Grid: prev/next hero scrolling and
   assert.doesNotMatch(css, /\.view-plates\s+\.art-card\[data-span=/);
   assert.match(css, /\.view-plates\s+\.art-img-box\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*5/);
   assert.match(css, /\.view-plates\s+\.art-img-box img\s*\{[^}]*object-fit:\s*contain/);
+
+  // Mobile layout alignment & performance: minmax(0, 1fr) hero column, nowrap availability, 2-col compact mobile gallery
+  assert.match(css, /@media\s*\(max-width:\s*1080px\)\s*\{[\s\S]*?\.hero-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.match(css, /\.card-availability\s*\{[^}]*white-space:\s*nowrap/);
+  assert.match(css, /@media\s*\(max-width:\s*640px\)\s*\{[\s\S]*?\.gallery-stage\.view-plates\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /@media\s*\(max-width:\s*359px\)\s*\{[\s\S]*?\.gallery-stage\.view-plates\s*\{[^}]*grid-template-columns:\s*1fr/);
 });

@@ -104,19 +104,24 @@ test('STUDIO_CONFIG and ARTWORKS use the handpaintings schema without architectu
   const validCategories = new Set(['canvas', 'upcycled', 'ink']);
   let bwCount = 0;
 
+  let totalBytes = 0;
   for (const art of core.ARTWORKS) {
     assert.ok(validCategories.has(art.category), `Unexpected category: ${art.category}`);
     assert.ok(typeof art.availability === 'string' && art.availability.length > 0);
     assert.ok(typeof art.framed === 'string' && art.framed.length > 0);
     assert.ok(typeof art.detailOrigin === 'string' && art.detailOrigin.length > 0);
     assert.equal(art.placeholderPhoto, false);
-    assert.equal(fs.existsSync(path.join(root, art.image)), true, `Missing asset on disk: ${art.image}`);
+    assert.ok(art.image.endsWith('.webp'), `Expected optimized .webp image path for ${art.code}: ${art.image}`);
+    const imgPath = path.join(root, art.image);
+    assert.equal(fs.existsSync(imgPath), true, `Missing asset on disk: ${art.image}`);
+    totalBytes += fs.statSync(imgPath).size;
     assert.ok(art.ambience && /^#[0-9a-fA-F]{6}$/.test(art.ambience.accent), `Invalid ambience accent for ${art.code}`);
     assert.ok(typeof art.ambience.glow === 'string' && art.ambience.glow.startsWith('rgba('));
     assert.equal(typeof art.ambience.isMonochrome, 'boolean');
     if (art.ambience.isMonochrome) bwCount += 1;
-    assert.ok(Number.isInteger(art.imageWidth) && art.imageWidth > 0);
-    assert.ok(Number.isInteger(art.imageHeight) && art.imageHeight > 0);
+    assert.ok(Number.isInteger(art.imageWidth) && art.imageWidth > 0 && art.imageWidth <= 1120);
+    assert.ok(Number.isInteger(art.imageHeight) && art.imageHeight > 0 && art.imageHeight <= 1120);
   }
+  assert.ok(totalBytes < 950 * 1024, `Expected total artwork WebP assets < 950 KB, got ${Math.round(totalBytes / 1024)} KB`);
   assert.equal(bwCount, 4);
 });

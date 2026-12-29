@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>INGRAA STUDIO: Original Handpaintings</title>
   <meta name="description" content="INGRAA STUDIO: Original handpaintings on canvas and cotton paper, custom commissions, and direct studio contact." />
-  <link rel="icon" type="image/jpeg" href="assets/ingraa-logo.jpg" />
+  <link rel="icon" type="image/webp" href="assets/ingraa-logo.webp" />
+  <link rel="preload" as="image" href="assets/art-traditional-warrior.webp" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="styles.css" />
   <script defer src="studio-core.js"></script>
   <script defer src="script.js"></script>
@@ -17,10 +19,12 @@
   <a href="#mainContent" class="skip-link">Skip to main content</a>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-  <!-- Static Subtle Grain + Artwork-Matched Ambience Stage -->
+  <!-- GPU-Composited Artwork-Matched Ambience Stage -->
   <div class="ambient-stage" aria-hidden="true">
-    <div class="ambience-wash" id="ambienceWash"></div>
-    <div class="grain-layer"></div>
+    <div class="ambience-wash" id="ambienceWash">
+      <div class="ambience-layer is-visible" id="ambienceLayerA"></div>
+      <div class="ambience-layer" id="ambienceLayerB"></div>
+    </div>
   </div>
 
   <!-- Floating Top Utility Bar -->
@@ -28,7 +32,7 @@
     <nav class="glass-nav" aria-label="Primary navigation">
       <a href="#top" class="brand-pill" aria-label="INGRAA STUDIO home">
         <span class="brand-mark" aria-hidden="true">
-          <img src="assets/ingraa-logo.jpg" width="862" height="888" alt="" />
+          <img src="assets/ingraa-logo.webp" width="256" height="264" alt="" />
         </span>
         <span class="brand-text">INGRAA STUDIO</span>
       </a>
@@ -96,7 +100,7 @@
         <div class="hero-visual reveal" style="--delay: 140ms;">
           <figure class="hero-glass-frame" aria-label="Featured artworks switcher">
             <div class="hero-img-wrap" id="heroMediaStage">
-              <img id="heroImg" src="assets/art-traditional-warrior.jpg" width="2048" height="2645" fetchpriority="high" alt="Traditional Warrior (Palyagara) full-length handpainting on golden ochre canvas by INGRAA STUDIO" loading="eager" />
+              <img id="heroImg" src="assets/art-traditional-warrior.webp" width="743" height="960" fetchpriority="high" decoding="async" alt="Traditional Warrior (Palyagara) full-length handpainting on golden ochre canvas by INGRAA STUDIO" loading="eager" />
               <button type="button" class="hero-nav hero-prev icon-glass-btn" id="heroPrevBtn" aria-label="Previous featured artwork">&#8592;</button>
               <button type="button" class="hero-nav hero-next icon-glass-btn" id="heroNextBtn" aria-label="Next featured artwork">&#8594;</button>
             </div>
@@ -123,7 +127,7 @@
       <div class="account-strip glass-panel reveal">
         <div class="account-identity">
           <div class="account-avatar" aria-hidden="true">
-            <img src="assets/ingraa-logo.jpg" width="862" height="888" alt="" />
+            <img src="assets/ingraa-logo.webp" width="256" height="264" alt="" />
           </div>
           <div class="account-meta">
             <div class="account-handle-row">
@@ -457,7 +461,7 @@
       </button>
 
       <div class="lightbox-media" id="lightboxMedia">
-        <img id="lightboxImg" src="assets/art-traditional-warrior.jpg" width="2048" height="2645" alt="Traditional Warrior (Palyagara) artwork view" />
+        <img id="lightboxImg" src="assets/art-traditional-warrior.webp" width="743" height="960" decoding="async" alt="Traditional Warrior (Palyagara) artwork view" />
         <button type="button" class="lb-nav lb-prev icon-glass-btn" id="lbPrevBtn" aria-label="Previous artwork">&#8592;</button>
         <button type="button" class="lb-nav lb-next icon-glass-btn" id="lbNextBtn" aria-label="Next artwork">&#8594;</button>
       </div>

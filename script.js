@@ -41,6 +41,10 @@
   const heroNextBtn = document.getElementById('heroNextBtn');
 
   const galleryStage = document.getElementById('galleryStage');
+  const ambienceLayerA = document.getElementById('ambienceLayerA');
+  const ambienceLayerB = document.getElementById('ambienceLayerB');
+  let activeAmbienceSlot = 'A';
+  let lastAmbienceGlow = '';
   const emptySavedState = document.getElementById('emptySavedState');
   const emptyStateText = document.getElementById('emptyStateText');
   const savedCountEl = document.getElementById('savedCount');
@@ -316,12 +320,25 @@
 
   function applyAmbience(art) {
     const ambience = (art && art.ambience) || {};
-    const accent = ambience.accent || '#d8a236';
     const glow =
       ambience.glow ||
       (ambience.isMonochrome ? 'rgba(208, 208, 214, 0.16)' : 'rgba(216, 162, 54, 0.22)');
-    htmlEl.style.setProperty('--ambience-accent', accent);
-    htmlEl.style.setProperty('--ambience-glow', glow);
+
+    if (lightboxMedia && !lightboxModal.hidden) {
+      lightboxMedia.style.background = `radial-gradient(75% 75% at 50% 50%, ${glow} 0%, rgba(7, 7, 8, 0.94) 76%), #070708`;
+    }
+
+    if (glow === lastAmbienceGlow) return;
+    lastAmbienceGlow = glow;
+
+    if (ambienceLayerA && ambienceLayerB) {
+      const incoming = activeAmbienceSlot === 'A' ? ambienceLayerB : ambienceLayerA;
+      const outgoing = activeAmbienceSlot === 'A' ? ambienceLayerA : ambienceLayerB;
+      incoming.style.background = `radial-gradient(64% 52% at 50% 24%, ${glow} 0%, transparent 72%), radial-gradient(48% 42% at 82% 72%, ${glow} 0%, transparent 76%)`;
+      incoming.classList.add('is-visible');
+      outgoing.classList.remove('is-visible');
+      activeAmbienceSlot = activeAmbienceSlot === 'A' ? 'B' : 'A';
+    }
   }
 
   function observeAmbienceCards() {
