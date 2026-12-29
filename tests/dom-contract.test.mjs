@@ -169,3 +169,13 @@ test('Task 6: scroll choreography uses rAF progress, reduced-motion guard, and b
   assert.match(js, /requestAnimationFrame/);
   assert.match(js, /prefers-reduced-motion:\s*reduce/);
 });
+
+test('Task 7 QA fixes: inline favicon, global [hidden] rule, 44px brand-pill, and non-overlapping hero chip', () => {
+  const html = readRepoFile('index.html');
+  const css = readRepoFile('styles.css');
+
+  assert.match(html, /<link\s+rel="icon"\s+type="image\/svg\+xml"/);
+  assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/);
+  assert.match(css, /\.brand-pill\s*\{[^}]*min-height:\s*44px/);
+  assert.match(css, /\.chip-bottom-left\s*\{[^}]*bottom:\s*132px/);
+});

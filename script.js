@@ -176,6 +176,11 @@
 
   if ('IntersectionObserver' in window) {
     const spy = new IntersectionObserver((entries) => {
+      if ((window.scrollY || 0) < 160) {
+        navLinks.forEach((link) => link.classList.remove('is-active'));
+        dockLinks.forEach((link) => link.classList.remove('is-active'));
+        return;
+      }
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           navLinks.forEach((link) => {
@@ -933,6 +938,11 @@
     function updateScrollFrame() {
       const scrollY = window.scrollY || window.pageYOffset || 0;
       siteHeader.classList.toggle('is-scrolled', scrollY > 40);
+
+      if (scrollY < 160) {
+        navLinks.forEach((link) => link.classList.remove('is-active'));
+        dockLinks.forEach((link) => link.classList.remove('is-active'));
+      }
 
       if (scrollProgress) {
         const docHeight = document.documentElement.scrollHeight - window.innerHeight;
