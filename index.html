@@ -3,24 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>INGRAA STUDIO — Art &amp; Architecture</title>
-  <meta name="description" content="INGRAA STUDIO — Minimal monochrome fine art collection and architectural practice." />
+  <title>INGRAA STUDIO: Art &amp; Architecture</title>
+  <meta name="description" content="INGRAA STUDIO: Minimal monochrome fine art collection and architectural practice." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <script defer src="studio-core.js"></script>
+  <script defer src="script.js"></script>
 </head>
 <body>
-  <!-- Subtle Procedural Film Grain & Ambient Monochrome Light Caustics -->
+  <a href="#mainContent" class="skip-link">Skip to main content</a>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Static Subtle Monochrome Grain Stage -->
   <div class="ambient-stage" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-    <div class="grid-veil"></div>
     <div class="grain-layer"></div>
   </div>
 
-  <!-- Floating iOS-Style Frosted Glass Navigation Dock -->
+  <!-- Floating Top Utility Bar -->
   <header class="glass-nav-wrap" id="siteHeader">
     <nav class="glass-nav" aria-label="Primary navigation">
       <a href="#top" class="brand-pill" aria-label="INGRAA STUDIO home">
@@ -34,94 +35,71 @@
         <span class="brand-text">INGRAA STUDIO</span>
       </a>
 
-      <div class="nav-links" role="tablist" aria-label="Sections">
+      <div class="nav-links" aria-label="Sections">
         <a href="#collection" class="nav-link is-active" data-section="collection">Art</a>
-        <a href="#studio" class="nav-link" data-section="studio">Studio</a>
+        <a href="#studio" class="nav-link" data-section="studio">About</a>
         <a href="#architecture" class="nav-link" data-section="architecture">Architecture</a>
+        <a href="#contact" class="nav-link" data-section="contact">Contact</a>
       </div>
 
       <div class="nav-actions">
-        <button type="button" class="icon-glass-btn" id="themeToggle" aria-label="Switch between Obsidian and Alabaster monochrome themes" title="Toggle Obsidian / Alabaster">
-          <svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5">
+        <button type="button" class="icon-glass-btn" id="themeToggle" aria-label="Switch between Obsidian and Alabaster themes" title="Toggle Obsidian / Alabaster">
+          <svg class="icon-sun" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
             <circle cx="12" cy="12" r="4.5" />
             <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.55 1.55M17.52 17.52l1.55 1.55M2 12h2.2M19.8 12H22M4.93 19.07l1.55-1.55M17.52 6.48l1.55-1.55" />
           </svg>
-          <svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5">
+          <svg class="icon-moon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
             <path d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7Z" />
           </svg>
         </button>
-        <button type="button" class="cta-glass-btn" id="openInquiryBtn">Inquire</button>
-        <button type="button" class="icon-glass-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu" aria-expanded="false">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
-            <line x1="4" y1="8.5" x2="20" y2="8.5" />
-            <line x1="4" y1="15.5" x2="20" y2="15.5" />
+        <button type="button" class="icon-glass-btn mobile-share-btn" id="mobileShareBtn" aria-label="Share INGRAA STUDIO link" title="Share studio">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" />
+            <polyline points="16 6 12 2 8 6" />
+            <line x1="12" y1="2" x2="12" y2="15" />
           </svg>
         </button>
+        <button type="button" class="cta-glass-btn" id="openInquiryBtn">Inquire</button>
       </div>
     </nav>
-
-    <!-- Mobile Glass Drawer -->
-    <div class="mobile-nav-drawer glass-panel" id="mobileDrawer" hidden>
-      <a href="#collection" class="mobile-nav-link">01 — Art Collection</a>
-      <a href="#studio" class="mobile-nav-link">02 — Studio Philosophy</a>
-      <a href="#architecture" class="mobile-nav-link">03 — Architecture Interface</a>
-      <button type="button" class="mobile-nav-link mobile-inquire" id="mobileInquireBtn">04 — Private Inquiry</button>
-    </div>
   </header>
 
-  <main id="top">
+  <main id="mainContent" tabindex="-1">
     <!-- ==================== HERO ==================== -->
-    <section class="hero section-shell">
-      <div class="hero-meta-bar reveal">
-        <span class="mono-tag">EDITION 2026</span>
-        <span class="meta-dot" aria-hidden="true"></span>
-        <span class="mono-tag">MONOCHROME ARCHIVE</span>
-        <span class="meta-dot" aria-hidden="true"></span>
-        <span class="mono-tag live-clock" id="liveClock">--:-- IST</span>
-      </div>
-
+    <section id="top" class="hero section-shell">
       <div class="hero-grid">
         <div class="hero-copy">
-          <p class="studio-tagline reveal" style="--delay: 80ms;">ART &amp; ARCHITECTURE</p>
-          <h1 class="hero-title reveal" style="--delay: 140ms;">
+          <p class="studio-tagline reveal" style="--delay: 40ms;">FINE ART &amp; SPATIAL ARCHITECTURE</p>
+          <h1 class="hero-title reveal" style="--delay: 90ms;">
             <span class="title-line">INGRAA</span>
             <span class="title-line title-light">STUDIO</span>
           </h1>
-          <p class="hero-lead reveal" style="--delay: 220ms;">
-            Sculptural stillness translated across relief, raw pigment, and poured concrete. A curated art account anchored by spatial architecture.
+          <p class="hero-lead reveal" style="--delay: 140ms;">
+            Monochrome plaster reliefs, ink studies, and poured concrete architecture. Browse selected works, inspect spatial elevations, or reach the studio directly from your phone.
           </p>
 
-          <div class="hero-cta-row reveal" style="--delay: 290ms;">
-            <a href="#collection" class="btn-solid">Explore Artworks</a>
-            <a href="#architecture" class="btn-glass">
-              <span>Architecture Interface</span>
-              <span aria-hidden="true" class="btn-arrow">↘</span>
-            </a>
+          <div class="hero-cta-row reveal" style="--delay: 180ms;">
+            <a href="#collection" class="btn-solid">Explore Works</a>
+            <a href="#contact" class="btn-glass">Contact Studio</a>
           </div>
 
-          <div class="hero-foot-stats reveal" style="--delay: 350ms;">
+          <div class="hero-foot-stats reveal" style="--delay: 220ms;">
             <div class="hero-stat">
-              <span class="stat-num">06</span>
-              <span class="stat-label">Featured Plates</span>
+              <span class="stat-num" id="heroWorksCount">06</span>
+              <span class="stat-label">Art Plates</span>
             </div>
             <div class="stat-divider" aria-hidden="true"></div>
             <div class="hero-stat">
-              <span class="stat-num">04</span>
-              <span class="stat-label">Spatial Studies</span>
-            </div>
-            <div class="stat-divider" aria-hidden="true"></div>
-            <div class="hero-stat">
-              <span class="stat-num">01</span>
-              <span class="stat-label">Silent Palette</span>
+              <span class="stat-num" id="heroSpacesCount">04</span>
+              <span class="stat-label">Arch Studies</span>
             </div>
           </div>
         </div>
 
-        <div class="hero-visual reveal" style="--delay: 200ms;">
-          <figure class="hero-glass-frame" data-open-art="0">
-            <div class="frame-shine" aria-hidden="true"></div>
+        <div class="hero-visual reveal" style="--delay: 140ms;">
+          <figure class="hero-glass-frame">
             <div class="hero-img-wrap">
-              <img src="assets/art-hero.jpg" alt="Quiet Fracture — Carved white plaster and matte charcoal bas-relief sculpture by INGRAA STUDIO" loading="eager" />
+              <img src="assets/art-hero.jpg" width="864" height="1152" fetchpriority="high" alt="Quiet Fracture: Carved white plaster and matte charcoal bas-relief sculpture by INGRAA STUDIO" loading="eager" />
             </div>
             <figcaption class="hero-plate-overlay">
               <div>
@@ -129,26 +107,16 @@
                 <strong>Quiet Fracture</strong>
               </div>
               <button type="button" class="pill-inspect" data-open-art="0" aria-label="Inspect Quiet Fracture">
-                Inspect ↗
+                Inspect
               </button>
             </figcaption>
           </figure>
 
-          <div class="floating-glass-chip chip-top-right">
-            <span class="pulse-dot" aria-hidden="true"></span>
-            <span class="mono-micro">CURATOR&apos;S PICK · 2026</span>
-          </div>
-
           <a href="#architecture" class="floating-glass-chip chip-bottom-left">
             <span class="mono-micro">DIVISION II</span>
-            <strong>Architecture ↗</strong>
+            <strong>Architecture Console</strong>
           </a>
         </div>
-      </div>
-
-      <div class="scroll-cue reveal" style="--delay: 420ms;" aria-hidden="true">
-        <span class="scroll-line"></span>
-        <span class="mono-micro">SCROLL</span>
       </div>
     </section>
 
@@ -364,7 +332,7 @@
 
                 <!-- Top-left Spatial HUD Badge -->
                 <div class="viewport-hud hud-top-left">
-                  <span class="pulse-dot" aria-hidden="true"></span>
+                  <span class="hud-dot" aria-hidden="true"></span>
                   <span class="mono-micro" id="archHudCode">AR-01 · ELEVATION VIEW</span>
                 </div>
 
@@ -441,7 +409,48 @@
         </div>
       </div>
     </section>
+    <!-- ==================== CONTACT STUDIO DESK (POPULATED IN TASK 5) ==================== -->
+    <section id="contact" class="contact-section section-shell">
+      <div class="section-header-inline">
+        <span class="section-kicker">DIRECT CONTACT</span>
+        <h2 class="section-title">Studio Desk</h2>
+      </div>
+    </section>
   </main>
+
+  <!-- ==================== MOBILE THUMB-ZONE BOTTOM DOCK ==================== -->
+  <nav class="mobile-bottom-dock" id="mobileBottomDock" aria-label="Mobile section navigation">
+    <a href="#collection" class="dock-link is-active" data-section="collection">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+      </svg>
+      <span>Works</span>
+    </a>
+    <a href="#studio" class="dock-link" data-section="studio">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="9" />
+        <line x1="12" y1="11" x2="12" y2="16" />
+        <circle cx="12" cy="8" r="0.6" fill="currentColor" />
+      </svg>
+      <span>About</span>
+    </a>
+    <a href="#architecture" class="dock-link" data-section="architecture">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3 20h18M5 20V8l7-4 7 4v12M9 20v-6h6v6" />
+      </svg>
+      <span>Arch</span>
+    </a>
+    <a href="#contact" class="dock-link" data-section="contact">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <polyline points="3 7 12 13 21 7" />
+      </svg>
+      <span>Contact</span>
+    </a>
+  </nav>
 
   <!-- ==================== FOOTER ==================== -->
   <footer class="site-footer section-shell">
@@ -585,7 +594,5 @@
 
   <!-- Minimal Toast Notification -->
   <div class="glass-toast" id="glassToast" role="status" aria-live="polite" hidden></div>
-
-  <script src="script.js"></script>
 </body>
 </html>

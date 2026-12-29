@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = path.resolve(import.meta.dirname, '..');
+const readRepoFile = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+
+test('Task 2: document includes skip link, scroll progress, slim top bar, and mobile bottom dock', () => {
+  const html = readRepoFile('index.html');
+
+  assert.match(html, /<a\s+href="#mainContent"\s+class="skip-link"/);
+  assert.match(html, /<main\s+id="mainContent"/);
+  assert.match(html, /id="scrollProgress"/);
+
+  // Nav links must not use ARIA tablist around anchor links
+  assert.doesNotMatch(html, /class="nav-links"[^>]*role="tablist"/);
+  assert.doesNotMatch(html, /id="mobileMenuBtn"/);
+  assert.doesNotMatch(html, /id="mobileDrawer"/);
+
+  // Slim header mobile share action & mobile bottom dock targets
+  assert.match(html, /id="mobileShareBtn"/);
+  assert.match(html, /<nav[^>]+id="mobileBottomDock"/);
+  for (const href of ['#collection', '#studio', '#architecture', '#contact']) {
+    const dockBlock = html.match(/<nav[^>]+id="mobileBottomDock"[\s\S]*?<\/nav>/)?.[0] || '';
+    assert.ok(dockBlock.includes(`href="${href}"`), `Bottom dock missing ${href}`);
+    const targetId = href.slice(1);
+    assert.ok(html.includes(`id="${targetId}"`), `Missing target section #${targetId}`);
+  }
+
+  // Hero artwork dimensions and fetchpriority
+  const heroImgTag = html.match(/<img[^>]+src="assets\/art-hero\.jpg"[^>]*>/)?.[0] || '';
+  assert.ok(heroImgTag.length > 0, 'Missing hero image tag');
+  assert.match(heroImgTag, /width="864"/);
+  assert.match(heroImgTag, /height="1152"/);
+  assert.match(heroImgTag, /fetchpriority="high"/);
+  assert.doesNotMatch(heroImgTag, /loading="lazy"/);
+
+  // No decorative pulse-dot or ambient orb blobs in HTML
+  assert.doesNotMatch(html, /class="orb\b/);
+  assert.doesNotMatch(html, /class="grid-veil"/);
+  assert.doesNotMatch(html, /class="pulse-dot"/);
+  assert.doesNotMatch(html, /CURATOR&apos;S PICK/);
+});

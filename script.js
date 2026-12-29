@@ -293,12 +293,16 @@
   let toastTimer = null;
 
   // DOM References
+  const CORE = window.INGRAA_CORE || {};
+  const STUDIO_CONFIG = CORE.STUDIO_CONFIG || {};
+  const ARTWORKS_LIST = CORE.ARTWORKS || ARTWORKS;
+  const ARCH_LIST = CORE.ARCH_PROJECTS || ARCH_PROJECTS;
+
   const htmlEl = document.documentElement;
   const siteHeader = document.getElementById('siteHeader');
   const themeToggle = document.getElementById('themeToggle');
-  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-  const mobileDrawer = document.getElementById('mobileDrawer');
-  const liveClock = document.getElementById('liveClock');
+  const mobileShareBtn = document.getElementById('mobileShareBtn');
+  const scrollProgress = document.getElementById('scrollProgress');
 
   const galleryStage = document.getElementById('galleryStage');
   const emptySavedState = document.getElementById('emptySavedState');
@@ -409,31 +413,40 @@
     showToast(next === 'alabaster' ? 'Alabaster Light Theme' : 'Obsidian Dark Theme');
   });
 
-  // Live Studio Clock
-  function updateClock() {
+  // Header Scroll State, Section Spy & Native Share
+  async function shareStudio() {
+    const shareData = {
+      title: STUDIO_CONFIG.name || 'INGRAA STUDIO',
+      text: STUDIO_CONFIG.disciplineSummary || 'Monochrome art & spatial architecture by INGRAA STUDIO.',
+      url: window.location.href
+    };
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
     try {
-      const formatted = new Intl.DateTimeFormat('en-IN', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-        timeZone: 'Asia/Kolkata'
-      }).format(new Date());
-      liveClock.textContent = `${formatted} IST`;
+      await navigator.clipboard.writeText(window.location.href);
+      showToast('Studio link copied');
     } catch {
-      const d = new Date();
-      liveClock.textContent = `${pad2(d.getHours())}:${pad2(d.getMinutes())} IST`;
+      showToast('Copy link from your browser bar');
     }
   }
-  updateClock();
-  setInterval(updateClock, 30000);
 
-  // Floating Nav Scroll State & Active Section Spy
+  if (mobileShareBtn) {
+    mobileShareBtn.addEventListener('click', shareStudio);
+  }
+
   window.addEventListener('scroll', () => {
     siteHeader.classList.toggle('is-scrolled', window.scrollY > 40);
   }, { passive: true });
 
   const navLinks = Array.from(document.querySelectorAll('.nav-link'));
-  const observedSections = ['collection', 'studio', 'architecture']
+  const dockLinks = Array.from(document.querySelectorAll('.dock-link'));
+  const observedSections = ['collection', 'studio', 'architecture', 'contact']
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
@@ -444,26 +457,15 @@
           navLinks.forEach((link) => {
             link.classList.toggle('is-active', link.dataset.section === entry.target.id);
           });
+          dockLinks.forEach((link) => {
+            link.classList.toggle('is-active', link.dataset.section === entry.target.id);
+          });
         }
       });
-    }, { rootMargin: '-38% 0px -48% 0px' });
+    }, { rootMargin: '-34% 0px -48% 0px' });
 
     observedSections.forEach((sec) => spy.observe(sec));
   }
-
-  // Mobile Menu
-  mobileMenuBtn.addEventListener('click', () => {
-    const expanded = mobileMenuBtn.getAttribute('aria-expanded') === 'true';
-    mobileMenuBtn.setAttribute('aria-expanded', String(!expanded));
-    mobileDrawer.hidden = expanded;
-  });
-
-  mobileDrawer.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      mobileDrawer.hidden = true;
-      mobileMenuBtn.setAttribute('aria-expanded', 'false');
-    });
-  });
 
   // Art Collection Rendering
   function updateSavedCounter() {
@@ -753,8 +755,6 @@
     inqDiscipline.value = discipline;
     inqReference.value = reference;
     inquiryDrawer.hidden = false;
-    mobileDrawer.hidden = true;
-    mobileMenuBtn.setAttribute('aria-expanded', 'false');
     document.body.classList.add('modal-open');
     document.getElementById('inqName').focus();
   }
@@ -764,8 +764,9 @@
     document.body.classList.remove('modal-open');
   }
 
-  ['openInquiryBtn', 'mobileInquireBtn', 'footerInquireBtn'].forEach((id) => {
-    document.getElementById(id).addEventListener('click', () => openInquiry());
+  ['openInquiryBtn', 'footerInquireBtn'].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (btn) btn.addEventListener('click', () => openInquiry());
   });
 
   document.getElementById('closeInquiryBtn').addEventListener('click', closeInquiry);
@@ -798,10 +799,6 @@
     if (e.key === 'Escape') {
       if (!lightboxModal.hidden) closeLightbox();
       if (!inquiryDrawer.hidden) closeInquiry();
-      if (!mobileDrawer.hidden) {
-        mobileDrawer.hidden = true;
-        mobileMenuBtn.setAttribute('aria-expanded', 'false');
-      }
     } else if (!lightboxModal.hidden) {
       if (e.key === 'ArrowRight') {
         activeLightboxIndex = (activeLightboxIndex + 1) % ARTWORKS.length;
