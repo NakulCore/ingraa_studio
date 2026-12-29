@@ -17,6 +17,8 @@
   let activeFilter = 'all';
   let activeView = 'plates';
   let activeLightboxIndex = 0;
+  let activeScrollArtwork = ARTWORKS[0] || null;
+  let cardAmbienceObserver = null;
   let toastTimer = null;
   let releaseFocusTrap = null;
   let lastFocusedTrigger = null;
@@ -237,13 +239,62 @@
     }
   }
 
+  function applyAmbience(art) {
+    const ambience = (art && art.ambience) || {};
+    const accent = ambience.accent || '#d8a236';
+    const glow =
+      ambience.glow ||
+      (ambience.isMonochrome ? 'rgba(208, 208, 214, 0.16)' : 'rgba(216, 162, 54, 0.22)');
+    htmlEl.style.setProperty('--ambience-accent', accent);
+    htmlEl.style.setProperty('--ambience-glow', glow);
+  }
+
+  function observeAmbienceCards() {
+    if (cardAmbienceObserver) {
+      cardAmbienceObserver.disconnect();
+      cardAmbienceObserver = null;
+    }
+    if (!('IntersectionObserver' in window) || ARTWORKS.length === 0) return;
+
+    const heroSection = document.getElementById('top');
+    const cards = Array.from(galleryStage.querySelectorAll('.art-card[data-art-index]'));
+    cardAmbienceObserver = new IntersectionObserver(
+      (entries) => {
+        if (!lightboxModal.hidden) return;
+        let bestEntry = null;
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            if (!bestEntry || entry.intersectionRatio > bestEntry.intersectionRatio) {
+              bestEntry = entry;
+            }
+          }
+        });
+        if (!bestEntry) return;
+        if (bestEntry.target.id === 'top') {
+          activeScrollArtwork = ARTWORKS[0];
+          applyAmbience(activeScrollArtwork);
+          return;
+        }
+        const idx = Number(bestEntry.target.dataset.artIndex);
+        if (Number.isInteger(idx) && ARTWORKS[idx]) {
+          activeScrollArtwork = ARTWORKS[idx];
+          applyAmbience(activeScrollArtwork);
+        }
+      },
+      { rootMargin: '-28% 0px -34% 0px', threshold: [0.15, 0.4, 0.7] }
+    );
+
+    if (heroSection) cardAmbienceObserver.observe(heroSection);
+    cards.forEach((card) => cardAmbienceObserver.observe(card));
+  }
+
   function getFilteredArtworks() {
     if (activeFilter === 'all') return ARTWORKS;
     if (activeFilter === 'saved') {
       return ARTWORKS.filter((item) => savedIds.includes(item.id));
     }
-    if (activeFilter === 'available') {
-      return ARTWORKS.filter((item) => String(item.availability || '').toLowerCase() === 'available');
+    if (activeFilter === 'bw') {
+      return ARTWORKS.filter((item) => Boolean(item.ambience && item.ambience.isMonochrome));
     }
     return ARTWORKS.filter((item) => item.category === activeFilter);
   }
@@ -313,7 +364,7 @@
       const isSaved = savedIds.includes(art.id);
       const codeMeta = `${art.code} · ${art.year}${art.placeholderPhoto ? ' · PREVIEW' : ''}`;
       return `
-        <article class="art-card" data-span="${art.span}" data-aspect="${art.aspect}">
+        <article class="art-card" data-span="${art.span}" data-aspect="${art.aspect}" data-art-index="${idx}">
           <button type="button" class="art-card-trigger" data-open-art="${idx}" aria-label="Open ${art.title} (${art.code})">
             <span class="art-img-box">
               <img src="${art.image}" width="${art.imageWidth}" height="${art.imageHeight}" alt="${art.alt}" loading="lazy" />
@@ -325,7 +376,7 @@
               </span>
               <span class="art-card-right">
                 <span class="art-card-sub">${art.categoryLabel}</span>
-                <span class="card-availability">${art.availability || 'Available'}</span>
+                <span class="card-availability">${art.availability || 'On Inquiry'}</span>
               </span>
             </span>
           </button>
@@ -337,9 +388,31 @@
         </article>
       `;
     }).join('');
+    observeAmbienceCards();
   }
 
   // Event delegation for Gallery & Hero Inspect
+  if (galleryStage) {
+    galleryStage.addEventListener('pointerover', (e) => {
+      if (!lightboxModal.hidden) return;
+      const card = e.target.closest('.art-card[data-art-index]');
+      if (!card) return;
+      const idx = Number(card.dataset.artIndex);
+      if (Number.isInteger(idx) && ARTWORKS[idx]) applyAmbience(ARTWORKS[idx]);
+    });
+    galleryStage.addEventListener('pointerleave', () => {
+      if (!lightboxModal.hidden) return;
+      applyAmbience(activeScrollArtwork || ARTWORKS[0]);
+    });
+    galleryStage.addEventListener('focusin', (e) => {
+      if (!lightboxModal.hidden) return;
+      const card = e.target.closest('.art-card[data-art-index]');
+      if (!card) return;
+      const idx = Number(card.dataset.artIndex);
+      if (Number.isInteger(idx) && ARTWORKS[idx]) applyAmbience(ARTWORKS[idx]);
+    });
+  }
+
   document.addEventListener('click', (e) => {
     const saveBtn = e.target.closest('[data-save-id]');
     if (saveBtn) {
@@ -428,6 +501,7 @@
   function renderLightbox() {
     const art = ARTWORKS[activeLightboxIndex];
     resetDetailZoom();
+    applyAmbience(art);
     lightboxImg.src = art.image;
     lightboxImg.width = art.imageWidth;
     lightboxImg.height = art.imageHeight;
@@ -439,7 +513,7 @@
     lbMedium.textContent = art.medium;
     lbDimensions.textContent = art.dimensions;
     if (lbFramed) lbFramed.textContent = art.framed || 'Unframed';
-    if (lbAvailability) lbAvailability.textContent = art.availability || 'Available';
+    if (lbAvailability) lbAvailability.textContent = art.availability || 'On Inquiry';
     lbEdition.textContent = art.edition;
     lbYear.textContent = art.year;
     syncLightboxSaveState();
@@ -462,6 +536,7 @@
     resetDetailZoom();
     lightboxModal.hidden = true;
     document.body.classList.remove('modal-open');
+    applyAmbience(activeScrollArtwork || ARTWORKS[0]);
     if (releaseFocusTrap) {
       releaseFocusTrap();
       releaseFocusTrap = null;
@@ -1034,18 +1109,17 @@
   window.addEventListener('hashchange', () => applyDeepLink(window.location.hash));
 
   // Sync dynamic counts & Initial Render
-  const availableCount = ARTWORKS.filter(
-    (item) => String(item.availability || '').toLowerCase() === 'available'
-  ).length;
+  const mediaCount = new Set(ARTWORKS.map((item) => item.category)).size || 3;
   const worksCountEl = document.getElementById('worksCount');
-  const availableCountEl = document.getElementById('availableCount');
+  const seriesCountEl = document.getElementById('seriesCount');
   const heroWorksEl = document.getElementById('heroWorksCount');
-  const heroAvailableEl = document.getElementById('heroAvailableCount');
+  const heroMediaEl = document.getElementById('heroMediaCount');
   if (worksCountEl) worksCountEl.textContent = pad2(ARTWORKS.length);
-  if (availableCountEl) availableCountEl.textContent = pad2(availableCount);
+  if (seriesCountEl) seriesCountEl.textContent = pad2(mediaCount);
   if (heroWorksEl) heroWorksEl.textContent = pad2(ARTWORKS.length);
-  if (heroAvailableEl) heroAvailableEl.textContent = pad2(availableCount);
+  if (heroMediaEl) heroMediaEl.textContent = pad2(mediaCount);
 
+  applyAmbience(ARTWORKS[0]);
   updateSavedCounter();
   renderGallery();
   renderStudioAbout();

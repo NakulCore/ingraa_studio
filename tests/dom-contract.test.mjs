@@ -36,17 +36,17 @@ test('Option A Nav & Shell: lean 3-tab mobile dock, 3 desktop links, hero specs,
   assert.doesNotMatch(css, /\.arch-section\b|\.arch-console\b|\.cad-overlay\b|\.solar-slider-wrap\b/);
   assert.doesNotMatch(js, /renderArchNav|renderArchProject|updateSolarStudy|updateArchNavSelection|ARCH_PROJECTS/);
 
-  // Hero artwork dimensions, fetchpriority, and painting availability stat
-  const heroImgTag = html.match(/<img[^>]+src="assets\/art-hero\.jpg"[^>]*>/)?.[0] || '';
-  assert.ok(heroImgTag.length > 0, 'Missing hero image tag');
-  assert.match(heroImgTag, /width="864"/);
-  assert.match(heroImgTag, /height="1152"/);
+  // Hero artwork dimensions, fetchpriority, and real media breakdown stat
+  const heroImgTag = html.match(/<img[^>]+src="assets\/art-traditional-warrior\.jpg"[^>]*>/)?.[0] || '';
+  assert.ok(heroImgTag.length > 0, 'Missing real hero artwork image tag');
+  assert.match(heroImgTag, /width="2048"/);
+  assert.match(heroImgTag, /height="2645"/);
   assert.match(heroImgTag, /fetchpriority="high"/);
   assert.doesNotMatch(heroImgTag, /loading="lazy"/);
-  assert.match(html, /id="heroAvailableCount"/);
+  assert.match(html, /id="heroMediaCount"/);
 });
 
-test('True Color & Painting Gallery: no forced grayscale, painting filters, and Lightbox Detail Zoom', () => {
+test('True Color, Painting Categories & Artwork-Matched Translucent Ambience Engine', () => {
   const html = readRepoFile('index.html');
   const css = readRepoFile('styles.css');
   const js = readRepoFile('script.js');
@@ -54,14 +54,21 @@ test('True Color & Painting Gallery: no forced grayscale, painting filters, and 
   // Paintings render in true color with zero grayscale CSS filter
   assert.doesNotMatch(css, /grayscale\(/i);
 
-  // Filter bar uses role="group" + aria-pressed and painting-focused categories
+  // Translucent ambience wash driven by --ambience-glow and scroll/Lightbox active artwork
+  assert.match(html, /id="ambienceWash"/);
+  assert.match(css, /--ambience-glow:/);
+  assert.match(css, /\.ambience-wash\s*\{/);
+  assert.match(js, /function applyAmbience\(/);
+  assert.match(js, /--ambience-glow/);
+
+  // Filter bar uses role="group" + aria-pressed matching real collection media & B&W works
   assert.doesNotMatch(html, /class="filter-bar"[^>]*role="tablist"/);
   assert.match(html, /class="filter-bar"[^>]*role="group"/);
   assert.match(html, /class="filter-pill is-active"[^>]*data-filter="all"[^>]*aria-pressed="true"/);
-  for (const cat of ['all', 'canvas', 'paper', 'mixed', 'available', 'saved']) {
+  for (const cat of ['all', 'canvas', 'upcycled', 'ink', 'bw', 'saved']) {
     assert.match(html, new RegExp(`data-filter="${cat}"`), `Missing filter button ${cat}`);
   }
-  for (const oldCat of ['relief', 'ink', 'monolith', 'photo']) {
+  for (const oldCat of ['relief', 'monolith', 'photo', 'paper', 'mixed']) {
     assert.doesNotMatch(html, new RegExp(`data-filter="${oldCat}"`), `Stale filter button ${oldCat}`);
   }
 
@@ -219,8 +226,9 @@ test('Review fixes: Saved-modal focus lock, Alabaster AA contrast, visible previ
   assert.doesNotMatch(css, /\.summary-actions\s+a\[aria-disabled="true"\]\s*\{[^}]*opacity:\s*0\.7/);
   assert.match(css, /\.contact-copy-btn\[aria-disabled="true"\]\s*\{[^}]*border-style:\s*dashed/);
 
-  // 3. placeholderPhoto surfaced honestly on hero, gallery cards, and Lightbox
-  assert.match(html, /PREVIEW SLOT 01/);
+  // 3. No stale dummy hero preview marker; conditional placeholderPhoto guard kept in JS
+  assert.doesNotMatch(html, /PREVIEW SLOT 01/);
+  assert.doesNotMatch(html, /art-hero\.jpg/);
   assert.match(js, /art\.placeholderPhoto\s*\?\s*'[^']*PREVIEW[^']*'\s*:/);
 
   // 4. Mobile 320px wrap & sticky mobile Lightbox close + compact info padding
