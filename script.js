@@ -201,6 +201,19 @@
     savedCountEl.textContent = pad2(savedIds.length);
   }
 
+  function updateGallerySaveButtons() {
+    galleryStage.querySelectorAll('[data-save-id]').forEach((btn) => {
+      const artId = btn.dataset.saveId;
+      const art = ARTWORKS.find((a) => a.id === artId);
+      const isSaved = savedIds.includes(artId);
+      btn.classList.toggle('is-saved', isSaved);
+      btn.setAttribute('aria-pressed', String(isSaved));
+      if (art) {
+        btn.setAttribute('aria-label', `${isSaved ? 'Remove bookmark for' : 'Bookmark'} ${art.title}`);
+      }
+    });
+  }
+
   function toggleSave(artId) {
     const exists = savedIds.includes(artId);
     if (exists) {
@@ -212,7 +225,17 @@
     }
     persistSavedIds();
     updateSavedCounter();
-    renderGallery();
+    if (activeFilter === 'saved') {
+      renderGallery();
+      const firstSave = galleryStage.querySelector('[data-save-id]');
+      if (firstSave) {
+        firstSave.focus();
+      } else if (resetFilterBtn && !emptySavedState.hidden) {
+        resetFilterBtn.focus();
+      }
+    } else {
+      updateGallerySaveButtons();
+    }
     if (!lightboxModal.hidden) {
       syncLightboxSaveState();
     }
@@ -226,16 +249,17 @@
     return ARTWORKS.filter((item) => item.category === activeFilter);
   }
 
-  function trapFocus(container, onEscape) {
-    const focusable = Array.from(
+  function getVisibleFocusable(container) {
+    return Array.from(
       container.querySelectorAll(
         'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
       )
-    ).filter((el) => !el.hidden && el.offsetParent !== null);
+    ).filter((el) => !el.hidden && !el.closest('[hidden]') && el.offsetParent !== null);
+  }
 
-    if (focusable.length === 0) return () => {};
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
+  function trapFocus(container, onEscape) {
+    const initial = getVisibleFocusable(container);
+    if (initial.length === 0) return () => {};
 
     function onKeydown(e) {
       if (e.key === 'Escape' && typeof onEscape === 'function') {
@@ -244,6 +268,15 @@
         return;
       }
       if (e.key !== 'Tab') return;
+      const liveFocusable = getVisibleFocusable(container);
+      if (liveFocusable.length === 0) return;
+      const first = liveFocusable[0];
+      const last = liveFocusable[liveFocusable.length - 1];
+      if (!container.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+        return;
+      }
       if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
         last.focus();
@@ -254,7 +287,7 @@
     }
 
     container.addEventListener('keydown', onKeydown);
-    first.focus();
+    initial[0].focus();
     return () => container.removeEventListener('keydown', onKeydown);
   }
 
@@ -275,23 +308,23 @@
       const isSaved = savedIds.includes(art.id);
       return `
         <article class="art-card" data-span="${art.span}" data-aspect="${art.aspect}">
-          <div class="art-img-box">
-            <button type="button" class="art-card-trigger" data-open-art="${idx}" aria-label="Open ${art.title} (${art.code})">
+          <button type="button" class="art-card-trigger" data-open-art="${idx}" aria-label="Open ${art.title} (${art.code})">
+            <div class="art-img-box">
               <img src="${art.image}" width="${art.imageWidth}" height="${art.imageHeight}" alt="${art.alt}" loading="lazy" />
-            </button>
-            <button type="button" class="card-save-btn ${isSaved ? 'is-saved' : ''}" data-save-id="${art.id}" aria-label="${isSaved ? 'Remove bookmark for' : 'Bookmark'} ${art.title}" aria-pressed="${isSaved}">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
-                <path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1Z" />
-              </svg>
-            </button>
-          </div>
-          <div class="art-card-meta">
-            <div>
-              <span class="mono-micro">${art.code} · ${art.year}</span>
-              <h3>${art.title}</h3>
             </div>
-            <span class="art-card-sub">${art.categoryLabel}</span>
-          </div>
+            <div class="art-card-meta">
+              <div>
+                <span class="mono-micro">${art.code} · ${art.year}</span>
+                <h3>${art.title}</h3>
+              </div>
+              <span class="art-card-sub">${art.categoryLabel}</span>
+            </div>
+          </button>
+          <button type="button" class="card-save-btn ${isSaved ? 'is-saved' : ''}" data-save-id="${art.id}" aria-label="${isSaved ? 'Remove bookmark for' : 'Bookmark'} ${art.title}" aria-pressed="${isSaved}">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1Z" />
+            </svg>
+          </button>
         </article>
       `;
     }).join('');
@@ -491,7 +524,24 @@
   }
 
   // ==================== ARCHITECTURE INTERFACE ====================
+  function updateArchNavSelection() {
+    archTabs.querySelectorAll('[data-arch-index]').forEach((tab) => {
+      const active = Number(tab.dataset.archIndex) === activeArchIndex;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    archIndexCards.querySelectorAll('[data-arch-index]').forEach((card) => {
+      const active = Number(card.dataset.archIndex) === activeArchIndex;
+      card.classList.toggle('is-active', active);
+    });
+  }
+
   function renderArchNav() {
+    if (archTabs.children.length === ARCH_PROJECTS.length && archIndexCards.children.length === ARCH_PROJECTS.length) {
+      updateArchNavSelection();
+      return;
+    }
+
     archTabs.innerHTML = ARCH_PROJECTS.map((proj, i) => `
       <button type="button" class="arch-tab ${i === activeArchIndex ? 'is-active' : ''}" data-arch-index="${i}" role="tab" aria-selected="${i === activeArchIndex}">
         <span>${proj.index}</span>${proj.shortTitle}
@@ -550,7 +600,9 @@
     btn.addEventListener('click', () => {
       activeArchMode = btn.dataset.archMode;
       document.querySelectorAll('.mode-btn').forEach((b) => {
-        b.classList.toggle('is-active', b === btn);
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
       });
       renderArchProject();
     });
@@ -778,6 +830,7 @@
       if (errorEl) errorEl.hidden = true;
       form.hidden = true;
       if (summaryEl) summaryEl.hidden = false;
+      if (copyBtn) copyBtn.focus();
       showToast('Inquiry brief ready');
     });
 

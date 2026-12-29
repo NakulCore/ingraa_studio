@@ -179,3 +179,34 @@ test('Task 7 QA fixes: inline favicon, global [hidden] rule, 44px brand-pill, an
   assert.match(css, /\.brand-pill\s*\{[^}]*min-height:\s*44px/);
   assert.match(css, /\.chip-bottom-left\s*\{[^}]*bottom:\s*132px/);
 });
+
+test('Whole-branch review fixes: dynamic focus trap, full-card trigger, Alabaster mode contrast, 320px/slider sizing, and focus retention', () => {
+  const html = readRepoFile('index.html');
+  const css = readRepoFile('styles.css');
+  const js = readRepoFile('script.js');
+
+  // 1. trapFocus queries live visible focusables inside onKeydown and summary moves focus
+  assert.match(js, /function getVisibleFocusable\(/);
+  assert.match(js, /copyBtn\.focus\(\)/);
+
+  // 2. .art-card-trigger includes .art-card-meta (title clickable) & view-grid wraps cleanly on narrow mobile
+  assert.match(js, /<button[^>]+class="art-card-trigger"[\s\S]*class="art-card-meta"[\s\S]*<\/button>/);
+  assert.match(css, /\.view-grid \.art-card-meta\s*\{[^}]*pointer-events:\s*none/);
+  assert.match(css, /\.view-grid \.art-card-sub\s*\{[^}]*white-space:\s*normal/);
+
+  // 3. Active architecture mode has high-contrast solid token & aria-pressed
+  assert.match(css, /\.mode-btn\.is-active\s*\{[^}]*background:\s*var\(--btn-solid-bg\)/);
+  assert.match(html, /data-arch-mode="visual"\s+aria-pressed="true"/);
+  assert.match(js, /setAttribute\('aria-pressed'/);
+
+  // 4. Mobile scroll-padding-bottom, 320px nav/mode fit, 44px range input, and flexible button min-height
+  assert.match(css, /scroll-padding-bottom:/);
+  assert.match(css, /@media\s*\(max-width:\s*380px\)/);
+  assert.match(css, /\.solar-slider-wrap input\[type="range"\]\s*\{[^}]*min-height:\s*44px/);
+  assert.doesNotMatch(css, /\.btn-solid,\s*\.btn-glass\s*\{[^}]*[^-]height:\s*46px/);
+
+  // 5. Preserve focus on bookmark toggle & arch switch; no misleading cursor:pointer on .hero-glass-frame
+  assert.match(js, /function updateGallerySaveButtons\(/);
+  assert.match(js, /function updateArchNavSelection\(/);
+  assert.doesNotMatch(css, /\.hero-glass-frame\s*\{[^}]*cursor:\s*pointer/);
+});
