@@ -42,3 +42,28 @@ test('Task 2: document includes skip link, scroll progress, slim top bar, and mo
   assert.doesNotMatch(html, /class="pulse-dot"/);
   assert.doesNotMatch(html, /CURATOR&apos;S PICK/);
 });
+
+test('Task 3: gallery cards avoid nested interactive roles, filter-bar uses aria-pressed, and lightbox supports swipe & focus trap', () => {
+  const html = readRepoFile('index.html');
+  const js = readRepoFile('script.js');
+
+  // Filter bar uses role="group" + aria-pressed instead of role="tablist"
+  assert.doesNotMatch(html, /class="filter-bar"[^>]*role="tablist"/);
+  assert.match(html, /class="filter-bar"[^>]*role="group"/);
+  assert.match(html, /class="filter-pill is-active"[^>]*aria-pressed="true"/);
+
+  // Lightbox controls & swipe media region
+  assert.match(html, /id="lightboxMedia"/);
+  assert.match(html, /id="closeLightboxBtn"[^>]*aria-label=/);
+  assert.match(html, /id="lbPrevBtn"[^>]*aria-label=/);
+  assert.match(html, /id="lbNextBtn"[^>]*aria-label=/);
+  assert.match(html, /id="lbSaveBtn"[^>]*aria-pressed=/);
+
+  // No clickable article[role="button"] wrapping nested bookmark button
+  assert.doesNotMatch(js, /<article[^>]*role="button"/);
+  assert.match(js, /class="art-card-trigger"/);
+  assert.match(js, /width="\$\{art\.imageWidth\}"\s+height="\$\{art\.imageHeight\}"/);
+  assert.match(js, /trapFocus/);
+  assert.match(js, /parseDeepLinkHash/);
+  assert.equal(js.includes('\u2014'), false, 'Found em dash in script.js');
+});

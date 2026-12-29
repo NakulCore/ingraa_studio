@@ -137,7 +137,7 @@
                 </svg>
               </span>
             </div>
-            <p class="account-bio">Minimal monochrome works on plaster, linen &amp; silver gelatin — followed by spatial architecture studies.</p>
+            <p class="account-bio">Minimal monochrome works on plaster, linen &amp; silver gelatin, paired with spatial architecture studies.</p>
           </div>
         </div>
 
@@ -147,7 +147,7 @@
             <span>Plates</span>
           </div>
           <div class="ac-item">
-            <strong>04</strong>
+            <strong id="spacesCount">04</strong>
             <span>Spaces</span>
           </div>
           <div class="ac-item">
@@ -190,13 +190,13 @@
           <h2 class="section-title">Selected Works</h2>
         </div>
 
-        <div class="filter-bar" role="tablist" aria-label="Filter artworks">
-          <button type="button" class="filter-pill is-active" data-filter="all">All</button>
-          <button type="button" class="filter-pill" data-filter="relief">Relief &amp; Plaster</button>
-          <button type="button" class="filter-pill" data-filter="ink">Ink &amp; Charcoal</button>
-          <button type="button" class="filter-pill" data-filter="monolith">Monoliths</button>
-          <button type="button" class="filter-pill" data-filter="photo">Photography</button>
-          <button type="button" class="filter-pill" data-filter="saved">Saved</button>
+        <div class="filter-bar" role="group" aria-label="Filter artworks">
+          <button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="filter-pill" data-filter="relief" aria-pressed="false">Relief &amp; Plaster</button>
+          <button type="button" class="filter-pill" data-filter="ink" aria-pressed="false">Ink &amp; Charcoal</button>
+          <button type="button" class="filter-pill" data-filter="monolith" aria-pressed="false">Monoliths</button>
+          <button type="button" class="filter-pill" data-filter="photo" aria-pressed="false">Photography</button>
+          <button type="button" class="filter-pill" data-filter="saved" aria-pressed="false">Saved</button>
         </div>
       </div>
 
@@ -484,10 +484,10 @@
         </svg>
       </button>
 
-      <div class="lightbox-media">
-        <img id="lightboxImg" src="" alt="" />
-        <button type="button" class="lb-nav lb-prev icon-glass-btn" id="lbPrevBtn" aria-label="Previous artwork">←</button>
-        <button type="button" class="lb-nav lb-next icon-glass-btn" id="lbNextBtn" aria-label="Next artwork">→</button>
+      <div class="lightbox-media" id="lightboxMedia">
+        <img id="lightboxImg" src="assets/art-hero.jpg" width="864" height="1152" alt="Artwork detail preview" />
+        <button type="button" class="lb-nav lb-prev icon-glass-btn" id="lbPrevBtn" aria-label="Previous artwork">&#8592;</button>
+        <button type="button" class="lb-nav lb-next icon-glass-btn" id="lbNextBtn" aria-label="Next artwork">&#8594;</button>
       </div>
 
       <div class="lightbox-info">
