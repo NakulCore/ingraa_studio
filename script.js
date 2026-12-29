@@ -557,36 +557,291 @@
 
   // Interactive Solar Angle / Shadow Study
   function updateSolarStudy() {
-    const val = parseFloat(solarSlider.value); // 6.0 to 20.0
-    const hours = Math.floor(val);
-    const mins = val % 1 === 0.5 ? '30' : '00';
-    solarTimeLabel.textContent = `${pad2(hours)}:${mins} IST`;
+    const val = parseFloat(solarSlider.value);
+    const metrics = CORE.formatSolarMetrics
+      ? CORE.formatSolarMetrics(val)
+      : { timeLabel: '09:30 IST', altDeg: 38, azDeg: 104, beamX: 25, beamOpacity: '0.35', angle: 120, darkAlpha: '0.24' };
 
-    // Normalize 0..1 across day
-    const t = (val - 6) / 14;
-    const alt = Math.round(Math.max(6, Math.sin(t * Math.PI) * 74));
-    const az = Math.round(78 + t * 184);
-    solarStats.textContent = `ALT ${alt}° · AZ ${az}°`;
+    solarTimeLabel.textContent = metrics.timeLabel;
+    solarStats.textContent = `ALT ${metrics.altDeg}° · AZ ${metrics.azDeg}°`;
 
-    const beamX = Math.round(t * 100);
-    const beamOpacity = (0.14 + Math.sin(t * Math.PI) * 0.34).toFixed(2);
-    const angle = Math.round(110 + t * 40);
-    const darkAlpha = (0.48 - Math.sin(t * Math.PI) * 0.34).toFixed(2);
-
-    solarBeam.style.opacity = beamOpacity;
-    solarBeam.style.background = `linear-gradient(${angle}deg, transparent ${Math.max(0, beamX - 28)}%, rgba(255,255,255,0.65) ${beamX}%, transparent ${Math.min(100, beamX + 26)}%)`;
-    solarVignette.style.background = `radial-gradient(circle at ${beamX}% 18%, rgba(255,255,255,0.06) 0%, rgba(0,0,0,${darkAlpha}) 78%)`;
+    solarBeam.style.opacity = metrics.beamOpacity;
+    solarBeam.style.background = `linear-gradient(${metrics.angle}deg, transparent ${Math.max(0, metrics.beamX - 28)}%, rgba(255,255,255,0.65) ${metrics.beamX}%, transparent ${Math.min(100, metrics.beamX + 26)}%)`;
+    solarVignette.style.background = `radial-gradient(circle at ${metrics.beamX}% 18%, rgba(255,255,255,0.06) 0%, rgba(0,0,0,${metrics.darkAlpha}) 78%)`;
   }
 
   solarSlider.addEventListener('input', updateSolarStudy);
 
-  document.getElementById('archInquireBtn').addEventListener('click', () => {
+  document.getElementById('archInquireBtn').addEventListener('click', (e) => {
     const proj = ARCH_PROJECTS[activeArchIndex];
-    openInquiry('Architecture Commission', `${proj.code} · ${proj.title}`);
+    openInquiry('Architecture Commission', `${proj.code} · ${proj.title}`, e.currentTarget);
   });
 
+  // ==================== CONTACT DESK, VCARD & UNIFIED INQUIRY ====================
+  async function copyTextWithToast(text, successMsg) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(successMsg);
+      return true;
+    } catch {
+      showToast('Copy unavailable in this browser');
+      return false;
+    }
+  }
+
+  function downloadVCard() {
+    if (!CORE.buildVCard) return;
+    const vcf = CORE.buildVCard(STUDIO_CONFIG, window.location.href);
+    const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'ingraa-studio.vcf';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Saved contact card (.vcf)');
+  }
+
+  function renderContactDesk() {
+    const actionsGrid = document.getElementById('contactActionsGrid');
+    if (!actionsGrid) return;
+
+    const emailVal = STUDIO_CONFIG.email;
+    const waVal = STUDIO_CONFIG.whatsapp;
+    const phoneVal = STUDIO_CONFIG.phone;
+    const igHandle = STUDIO_CONFIG.handle || '@ingraa.studio';
+    const igUrl = STUDIO_CONFIG.instagramUrl || 'https://instagram.com/ingraa.studio';
+
+    const channels = [
+      {
+        id: 'contactEmailAction',
+        label: 'Email Studio',
+        value: emailVal || '[EMAIL PLACEHOLDER: studio-core.js]',
+        href: emailVal ? `mailto:${emailVal}` : '#contact',
+        configured: Boolean(emailVal),
+        badge: emailVal ? 'Mail' : 'Placeholder',
+        copyable: true
+      },
+      {
+        id: 'contactWhatsappAction',
+        label: 'WhatsApp',
+        value: waVal || '[WHATSAPP PLACEHOLDER: studio-core.js]',
+        href: waVal ? `https://wa.me/${waVal.replace(/\D/g, '')}` : '#contact',
+        configured: Boolean(waVal),
+        badge: waVal ? 'Message' : 'Placeholder',
+        external: Boolean(waVal)
+      },
+      {
+        id: 'contactCallAction',
+        label: 'Direct Call',
+        value: phoneVal || '[PHONE PLACEHOLDER: studio-core.js]',
+        href: phoneVal ? `tel:${phoneVal}` : '#contact',
+        configured: Boolean(phoneVal),
+        badge: phoneVal ? 'Call' : 'Placeholder'
+      },
+      {
+        id: 'contactInstagramAction',
+        label: 'Instagram',
+        value: igHandle,
+        href: igUrl,
+        configured: true,
+        badge: 'Profile',
+        external: true
+      }
+    ];
+
+    actionsGrid.innerHTML = channels.map((ch) => {
+      const attrs = ch.configured
+        ? (ch.external ? 'target="_blank" rel="noopener noreferrer"' : '')
+        : 'aria-disabled="true" data-placeholder-channel="true"';
+      const copyBtn = ch.copyable
+        ? `<button type="button" class="contact-copy-btn" id="copyEmailBtn" ${ch.configured ? '' : 'aria-disabled="true"'}>Copy</button>`
+        : '';
+
+      return `
+        <div class="contact-action-row">
+          <a class="contact-action-card" id="${ch.id}" href="${ch.href}" ${attrs}>
+            <div class="contact-action-main">
+              <span class="mono-micro">${ch.label}</span>
+              <strong>${ch.value}</strong>
+            </div>
+            <span class="contact-action-badge">${ch.badge}</span>
+          </a>
+          ${copyBtn}
+        </div>
+      `;
+    }).join('');
+
+    actionsGrid.querySelectorAll('[data-placeholder-channel="true"]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        showToast('Placeholder channel: configure in studio-core.js');
+      });
+    });
+
+    const copyEmailBtn = document.getElementById('copyEmailBtn');
+    if (copyEmailBtn) {
+      copyEmailBtn.addEventListener('click', () => {
+        if (!emailVal) {
+          showToast('Email placeholder: configure STUDIO_CONFIG.email');
+          return;
+        }
+        copyTextWithToast(emailVal, 'Studio email copied');
+      });
+    }
+  }
+
+  function bindInquiryForm(opts) {
+    const form = document.getElementById(opts.formId);
+    const summaryEl = document.getElementById(opts.summaryId);
+    const errorEl = document.getElementById(opts.errorId);
+    const briefEl = document.getElementById(opts.briefId);
+    const noteEl = document.getElementById(opts.noteId);
+    const copyBtn = document.getElementById(opts.copyBtnId);
+    const mailtoBtn = document.getElementById(opts.mailtoBtnId);
+    const resetBtn = document.getElementById(opts.resetBtnId);
+    const nameInput = document.getElementById(opts.nameId);
+    const emailInput = document.getElementById(opts.emailId);
+    const messageInput = document.getElementById(opts.messageId);
+    const referenceInput = document.getElementById(opts.referenceId);
+    const disciplineInput = document.getElementById(opts.disciplineId);
+
+    if (!form) return;
+    let lastBrief = '';
+
+    [nameInput, emailInput, messageInput].forEach((input) => {
+      if (!input) return;
+      input.addEventListener('input', () => {
+        input.removeAttribute('aria-invalid');
+        if (errorEl) errorEl.hidden = true;
+      });
+      if (opts.scrollOnFocus) {
+        input.addEventListener('focus', () => {
+          setTimeout(() => {
+            input.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          }, 180);
+        });
+      }
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const payload = {
+        discipline: disciplineInput ? disciplineInput.value : 'Studio Inquiry',
+        reference: referenceInput ? referenceInput.value : '',
+        name: nameInput ? nameInput.value : '',
+        email: emailInput ? emailInput.value : '',
+        message: messageInput ? messageInput.value : ''
+      };
+
+      const check = CORE.validateInquiryInput
+        ? CORE.validateInquiryInput(payload)
+        : { valid: true, fields: {}, error: '' };
+
+      if (!check.valid) {
+        if (nameInput) nameInput.setAttribute('aria-invalid', String(Boolean(check.fields.name)));
+        if (emailInput) emailInput.setAttribute('aria-invalid', String(Boolean(check.fields.email)));
+        if (messageInput) messageInput.setAttribute('aria-invalid', String(Boolean(check.fields.message)));
+        if (errorEl) {
+          errorEl.textContent = check.error;
+          errorEl.hidden = false;
+        }
+        const firstBad = [nameInput, emailInput, messageInput].find((el) => el && el.getAttribute('aria-invalid') === 'true');
+        if (firstBad) firstBad.focus();
+        return;
+      }
+
+      lastBrief = CORE.buildInquiryBrief ? CORE.buildInquiryBrief(payload) : payload.message;
+      const mailtoUri = CORE.buildInquiryMailto ? CORE.buildInquiryMailto(STUDIO_CONFIG.email, payload) : null;
+
+      if (briefEl) briefEl.textContent = lastBrief;
+      if (noteEl) {
+        noteEl.textContent = mailtoUri
+          ? 'Open this prepared brief in your mail app or copy it to paste into WhatsApp or DM.'
+          : 'Brief prepared locally. Studio email is currently a placeholder, so copy the brief below or add STUDIO_CONFIG.email.';
+      }
+      if (mailtoBtn) {
+        if (mailtoUri) {
+          mailtoBtn.href = mailtoUri;
+          mailtoBtn.setAttribute('aria-disabled', 'false');
+          mailtoBtn.textContent = 'Open in Email App';
+        } else {
+          mailtoBtn.href = '#contact';
+          mailtoBtn.setAttribute('aria-disabled', 'true');
+          mailtoBtn.textContent = 'Email App Pending Config';
+        }
+      }
+
+      if (errorEl) errorEl.hidden = true;
+      form.hidden = true;
+      if (summaryEl) summaryEl.hidden = false;
+      showToast('Inquiry brief ready');
+    });
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        if (lastBrief) copyTextWithToast(lastBrief, 'Inquiry brief copied');
+      });
+    }
+
+    if (mailtoBtn) {
+      mailtoBtn.addEventListener('click', (e) => {
+        if (mailtoBtn.getAttribute('aria-disabled') === 'true') {
+          e.preventDefault();
+          showToast('Configure STUDIO_CONFIG.email to enable email launch');
+        }
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        if (opts.closeOnReset) {
+          closeInquiry();
+        } else {
+          if (summaryEl) summaryEl.hidden = true;
+          form.hidden = false;
+          if (nameInput) nameInput.focus();
+        }
+      });
+    }
+  }
+
+  // Contact Desk intent chips & utility triggers
+  const intentChips = Array.from(document.querySelectorAll('.intent-chip'));
+  const contactIntentInput = document.getElementById('contactIntent');
+  const contactMessageInput = document.getElementById('contactMessage');
+  const intentPlaceholders = {
+    'Art Acquisition': 'Share which plate, dimensions, or framing preference you are considering...',
+    'Architecture Commission': 'Share site location, typology, approximate area, and timeline...',
+    'Studio Visit': 'Share your preferred date window and whether you want to view works or discuss a project...',
+    'Press & Exhibitions': 'Share publication, curatorial request, or exhibition schedule...'
+  };
+
+  intentChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const intent = chip.dataset.intent;
+      intentChips.forEach((c) => {
+        const active = c === chip;
+        c.classList.toggle('is-active', active);
+        c.setAttribute('aria-pressed', String(active));
+      });
+      if (contactIntentInput) contactIntentInput.value = intent;
+      if (contactMessageInput && intentPlaceholders[intent]) {
+        contactMessageInput.placeholder = intentPlaceholders[intent];
+      }
+    });
+  });
+
+  const saveVcfBtn = document.getElementById('saveVcfBtn');
+  if (saveVcfBtn) saveVcfBtn.addEventListener('click', downloadVCard);
+  const contactShareBtn = document.getElementById('contactShareBtn');
+  if (contactShareBtn) contactShareBtn.addEventListener('click', shareStudio);
+
   // ==================== INQUIRY DRAWER ====================
-  function openInquiry(discipline = 'Art Acquisition', reference = '') {
+  function openInquiry(discipline = 'Art Acquisition', reference = '', triggerEl = null) {
+    lastFocusedTrigger = triggerEl || document.activeElement;
     inquiryForm.hidden = false;
     inquirySuccess.hidden = true;
     formError.hidden = true;
@@ -594,42 +849,67 @@
     inqReference.value = reference;
     inquiryDrawer.hidden = false;
     document.body.classList.add('modal-open');
-    document.getElementById('inqName').focus();
+    if (releaseFocusTrap) releaseFocusTrap();
+    releaseFocusTrap = trapFocus(inquiryDrawer, closeInquiry);
   }
 
   function closeInquiry() {
     inquiryDrawer.hidden = true;
     document.body.classList.remove('modal-open');
+    if (releaseFocusTrap) {
+      releaseFocusTrap();
+      releaseFocusTrap = null;
+    }
+    if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
+      lastFocusedTrigger.focus();
+    }
+    lastFocusedTrigger = null;
   }
 
   ['openInquiryBtn', 'footerInquireBtn'].forEach((id) => {
     const btn = document.getElementById(id);
-    if (btn) btn.addEventListener('click', () => openInquiry());
+    if (btn) btn.addEventListener('click', (e) => openInquiry('Art Acquisition', '', e.currentTarget));
   });
 
   document.getElementById('closeInquiryBtn').addEventListener('click', closeInquiry);
-  document.getElementById('newInquiryBtn').addEventListener('click', closeInquiry);
   inquiryDrawer.addEventListener('click', (e) => {
     if (e.target === inquiryDrawer) closeInquiry();
   });
 
-  inquiryForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const name = document.getElementById('inqName').value.trim();
-    const email = document.getElementById('inqEmail').value.trim();
-    const message = document.getElementById('inqMessage').value.trim();
+  bindInquiryForm({
+    formId: 'contactForm',
+    summaryId: 'contactSummary',
+    errorId: 'contactError',
+    briefId: 'contactBriefPreview',
+    noteId: 'contactSummaryNote',
+    copyBtnId: 'contactCopyBriefBtn',
+    mailtoBtnId: 'contactMailtoBtn',
+    resetBtnId: 'contactResetBtn',
+    disciplineId: 'contactIntent',
+    referenceId: 'contactReference',
+    nameId: 'contactName',
+    emailId: 'contactEmail',
+    messageId: 'contactMessage',
+    scrollOnFocus: false,
+    closeOnReset: false
+  });
 
-    if (!name || !email || !email.includes('@') || !message) {
-      formError.textContent = 'Please complete your name, a valid email address, and a brief note.';
-      formError.hidden = false;
-      return;
-    }
-
-    formError.hidden = true;
-    inquiryForm.hidden = true;
-    inquirySuccess.hidden = false;
-    inquiryForm.reset();
-    showToast('Inquiry preview logged');
+  bindInquiryForm({
+    formId: 'inquiryForm',
+    summaryId: 'inquirySuccess',
+    errorId: 'formError',
+    briefId: 'inqBriefPreview',
+    noteId: 'inqSummaryNote',
+    copyBtnId: 'inqCopyBriefBtn',
+    mailtoBtnId: 'inqMailtoBtn',
+    resetBtnId: 'newInquiryBtn',
+    disciplineId: 'inqDiscipline',
+    referenceId: 'inqReference',
+    nameId: 'inqName',
+    emailId: 'inqEmail',
+    messageId: 'inqMessage',
+    scrollOnFocus: true,
+    closeOnReset: true
   });
 
   // Keyboard Navigation
@@ -697,6 +977,7 @@
   updateSavedCounter();
   renderGallery();
   renderStudioAbout();
+  renderContactDesk();
   renderArchProject();
   updateSolarStudy();
   applyDeepLink(window.location.hash);

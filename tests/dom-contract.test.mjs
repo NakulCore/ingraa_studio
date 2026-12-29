@@ -91,3 +91,62 @@ test('Task 4: expanded About section includes photo slot, two-discipline layout,
   assert.match(js, /STUDIO PHOTO SLOT: UPCOMING/);
   assert.equal(html.includes('\u2014'), false, 'Found em dash in index.html');
 });
+
+test('Task 5: inline #contact desk, vCard, guarded placeholders, bottom-sheet drawer, and arch dimensions', () => {
+  const html = readRepoFile('index.html');
+  const css = readRepoFile('styles.css');
+  const js = readRepoFile('script.js');
+
+  // Architecture image explicit dimensions
+  const archImgTag = html.match(/<img[^>]+id="archImage"[^>]*>/)?.[0] || '';
+  assert.match(archImgTag, /width="1344"/);
+  assert.match(archImgTag, /height="756"/);
+
+  // Contact studio desk controls
+  for (const id of [
+    'contactActionsGrid',
+    'saveVcfBtn',
+    'contactShareBtn',
+    'contactForm',
+    'contactName',
+    'contactEmail',
+    'contactReference',
+    'contactMessage',
+    'contactError',
+    'contactSummary',
+    'contactCopyBriefBtn',
+    'contactMailtoBtn'
+  ]) {
+    assert.ok(html.includes(`id="${id}"`), `Missing #${id} in index.html`);
+  }
+
+  // Visible <label for="..."> for every form input/select/textarea
+  for (const fieldId of [
+    'contactName',
+    'contactEmail',
+    'contactReference',
+    'contactMessage',
+    'inqDiscipline',
+    'inqReference',
+    'inqName',
+    'inqEmail',
+    'inqMessage'
+  ]) {
+    assert.match(html, new RegExp(`<label\\s+for="${fieldId}"`));
+  }
+
+  // Drawer bottom-sheet handle & shared inquiry summary
+  assert.match(html, /class="sheet-handle"/);
+  assert.match(html, /id="inqCopyBriefBtn"/);
+  assert.match(html, /id="inqMailtoBtn"/);
+
+  // 16px+ mobile inputs & bottom-sheet media rule
+  assert.match(css, /font-size:\s*1rem/);
+  assert.match(css, /@keyframes slideUpSheet/);
+
+  // Guarded placeholder logic & vCard generation in script.js
+  assert.match(js, /function renderContactDesk/);
+  assert.match(js, /function downloadVCard/);
+  assert.match(js, /function bindInquiryForm/);
+  assert.doesNotMatch(html + js, /(mailto|tel):null|wa\.me\/null/);
+});

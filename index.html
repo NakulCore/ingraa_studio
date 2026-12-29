@@ -459,11 +459,92 @@
         </div>
       </div>
     </section>
-    <!-- ==================== CONTACT STUDIO DESK (POPULATED IN TASK 5) ==================== -->
+    <!-- ==================== CONTACT STUDIO DESK ==================== -->
     <section id="contact" class="contact-section section-shell">
-      <div class="section-header-inline">
-        <span class="section-kicker">DIRECT CONTACT</span>
-        <h2 class="section-title">Studio Desk</h2>
+      <div class="contact-header reveal">
+        <div>
+          <span class="section-kicker">DIRECT STUDIO DESK</span>
+          <h2 class="section-title">Contact INGRAA STUDIO</h2>
+        </div>
+        <p class="contact-subtitle">
+          Reach out directly from your phone for acquisitions, architectural commissions, or studio viewings. Save our card to your contacts in one tap or send a prepared brief below.
+        </p>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-actions-col glass-panel reveal">
+          <div class="contact-col-head">
+            <span class="mono-tag">INSTANT CHANNELS</span>
+            <span class="mono-micro">IRL MOBILE READY</span>
+          </div>
+
+          <div class="contact-actions-list" id="contactActionsGrid">
+            <!-- Rendered by script.js from STUDIO_CONFIG -->
+          </div>
+
+          <div class="contact-utility-row">
+            <button type="button" class="btn-solid" id="saveVcfBtn">Save Contact (.vcf)</button>
+            <button type="button" class="btn-glass" id="contactShareBtn">Share Studio</button>
+          </div>
+        </div>
+
+        <div class="contact-form-col glass-panel reveal" style="--delay: 90ms;">
+          <div class="contact-col-head">
+            <span class="mono-tag">FAST INQUIRY</span>
+            <span class="mono-micro">PRE-FILLED BRIEF</span>
+          </div>
+
+          <div class="intent-chips" role="group" aria-label="Select inquiry intent">
+            <button type="button" class="intent-chip is-active" data-intent="Art Acquisition" aria-pressed="true">Art Acquisition</button>
+            <button type="button" class="intent-chip" data-intent="Architecture Commission" aria-pressed="false">Architecture</button>
+            <button type="button" class="intent-chip" data-intent="Studio Visit" aria-pressed="false">Studio Visit</button>
+            <button type="button" class="intent-chip" data-intent="Press &amp; Exhibitions" aria-pressed="false">Press</button>
+          </div>
+
+          <form id="contactForm" class="inquiry-form" novalidate>
+            <input type="hidden" id="contactIntent" name="intent" value="Art Acquisition" />
+
+            <div class="field-group">
+              <label for="contactReference">Reference Piece or Project (Optional)</label>
+              <input type="text" id="contactReference" name="reference" placeholder="e.g. IG-001 or AR-01" />
+            </div>
+
+            <div class="field-row">
+              <div class="field-group">
+                <label for="contactName">Your Name</label>
+                <input type="text" id="contactName" name="name" autocomplete="name" required placeholder="Your full name" />
+              </div>
+              <div class="field-group">
+                <label for="contactEmail">Your Email</label>
+                <input type="email" id="contactEmail" name="email" autocomplete="email" required placeholder="you@domain.com" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="contactMessage">Brief / Note</label>
+              <textarea id="contactMessage" name="message" rows="4" required placeholder="Share which work, wall size, or spatial site you have in mind..."></textarea>
+            </div>
+
+            <p class="form-error" id="contactError" role="alert" hidden></p>
+            <button type="submit" class="btn-solid full-btn">Prepare Inquiry Brief</button>
+          </form>
+
+          <div class="inquiry-summary" id="contactSummary" hidden>
+            <span class="success-ring" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </span>
+            <h4>Inquiry Brief Ready</h4>
+            <p class="summary-status-note" id="contactSummaryNote"></p>
+            <pre class="brief-preview" id="contactBriefPreview"></pre>
+            <div class="summary-actions">
+              <button type="button" class="btn-solid" id="contactCopyBriefBtn">Copy Inquiry Brief</button>
+              <a class="btn-glass" id="contactMailtoBtn" href="#contact" aria-disabled="true">Email App Pending Config</a>
+            </div>
+            <button type="button" class="inline-text-link" id="contactResetBtn">Edit or start another note</button>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -512,9 +593,10 @@
 
       <div class="footer-links">
         <a href="#collection">Collection</a>
-        <a href="#studio">Studio</a>
+        <a href="#studio">About</a>
         <a href="#architecture">Architecture</a>
-        <button type="button" class="footer-btn-link" id="footerInquireBtn">Inquire</button>
+        <a href="#contact">Contact</a>
+        <button type="button" class="footer-btn-link" id="footerInquireBtn">Quick Inquiry</button>
       </div>
 
       <div class="footer-meta">
@@ -579,16 +661,17 @@
     </div>
   </div>
 
-  <!-- ==================== INQUIRY GLASS SLIDE-OVER DRAWER ==================== -->
+  <!-- ==================== INQUIRY MOBILE SHEET / DESKTOP DRAWER ==================== -->
   <div class="drawer-backdrop" id="inquiryDrawer" role="dialog" aria-modal="true" aria-labelledby="inquiryTitle" hidden>
     <div class="inquiry-panel glass-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
       <div class="drawer-head">
         <div>
           <span class="mono-tag">PRIVATE DESK</span>
           <h3 id="inquiryTitle">Studio Inquiry</h3>
         </div>
         <button type="button" class="icon-glass-btn" id="closeInquiryBtn" aria-label="Close inquiry drawer">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5">
             <line x1="6" y1="6" x2="18" y2="18" />
             <line x1="18" y1="6" x2="6" y2="18" />
           </svg>
@@ -601,6 +684,7 @@
           <select id="inqDiscipline" name="discipline">
             <option value="Art Acquisition">Art Acquisition</option>
             <option value="Architecture Commission">Architecture Commission</option>
+            <option value="Studio Visit">Studio Visit</option>
             <option value="Exhibition / Press">Exhibition / Press</option>
           </select>
         </div>
@@ -612,12 +696,12 @@
 
         <div class="field-group">
           <label for="inqName">Full Name</label>
-          <input type="text" id="inqName" name="name" required placeholder="Your name" />
+          <input type="text" id="inqName" name="name" autocomplete="name" required placeholder="Your name" />
         </div>
 
         <div class="field-group">
           <label for="inqEmail">Email Address</label>
-          <input type="email" id="inqEmail" name="email" required placeholder="you@domain.com" />
+          <input type="email" id="inqEmail" name="email" autocomplete="email" required placeholder="you@domain.com" />
         </div>
 
         <div class="field-group">
@@ -626,18 +710,23 @@
         </div>
 
         <p class="form-error" id="formError" role="alert" hidden></p>
-        <button type="submit" class="btn-solid full-btn">Send Private Note</button>
+        <button type="submit" class="btn-solid full-btn">Prepare Inquiry Brief</button>
       </form>
 
-      <div class="inquiry-success" id="inquirySuccess" hidden>
+      <div class="inquiry-summary" id="inquirySuccess" hidden>
         <span class="success-ring" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6">
             <polyline points="20 6 9 17 4 12" />
           </svg>
         </span>
-        <h4>Note received.</h4>
-        <p>Thank you. The INGRAA STUDIO curatorial desk has logged your inquiry preview locally and will typically respond within 48 hours.</p>
-        <button type="button" class="btn-glass" id="newInquiryBtn">Return to Archive</button>
+        <h4>Inquiry Brief Ready</h4>
+        <p class="summary-status-note" id="inqSummaryNote"></p>
+        <pre class="brief-preview" id="inqBriefPreview"></pre>
+        <div class="summary-actions">
+          <button type="button" class="btn-solid" id="inqCopyBriefBtn">Copy Inquiry Brief</button>
+          <a class="btn-glass" id="inqMailtoBtn" href="#contact" aria-disabled="true">Email App Pending Config</a>
+        </div>
+        <button type="button" class="btn-glass full-btn" id="newInquiryBtn">Return to Archive</button>
       </div>
     </div>
   </div>
