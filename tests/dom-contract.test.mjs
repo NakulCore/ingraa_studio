@@ -67,3 +67,27 @@ test('Task 3: gallery cards avoid nested interactive roles, filter-bar uses aria
   assert.match(js, /parseDeepLinkHash/);
   assert.equal(js.includes('\u2014'), false, 'Found em dash in script.js');
 });
+
+test('Task 4: expanded About section includes photo slot, two-discipline layout, 4-stage process, and removes legacy 3-card pillars', () => {
+  const html = readRepoFile('index.html');
+  const css = readRepoFile('styles.css');
+  const js = readRepoFile('script.js');
+
+  assert.doesNotMatch(html, /class="studio-pillars/);
+  assert.doesNotMatch(css, /\.studio-pillars\b/);
+  assert.match(html, /id="studioPhotoSlot"/);
+  assert.match(html, /id="studioFounderNote"/);
+  assert.match(html, /id="studioMetaLocation"/);
+  assert.match(html, /id="studioMetaHours"/);
+  assert.match(html, /class="disciplines-grid\b/);
+  const disciplineMatches = html.match(/class="discipline-card/g) || [];
+  assert.equal(disciplineMatches.length, 2);
+
+  assert.match(html, /class="process-list\b/);
+  const processMatches = html.match(/class="process-row"/g) || [];
+  assert.equal(processMatches.length, 4);
+
+  assert.match(js, /function renderStudioAbout/);
+  assert.match(js, /STUDIO PHOTO SLOT: UPCOMING/);
+  assert.equal(html.includes('\u2014'), false, 'Found em dash in index.html');
+});

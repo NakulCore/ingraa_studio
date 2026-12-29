@@ -449,6 +449,46 @@
     openInquiry('Art Acquisition', `${art.code} · ${art.title}`);
   });
 
+  // ==================== ABOUT & STUDIO PROFILE ====================
+  function renderStudioAbout() {
+    const founderEl = document.getElementById('studioFounderNote');
+    const locEl = document.getElementById('studioMetaLocation');
+    const hoursEl = document.getElementById('studioMetaHours');
+    const photoSlot = document.getElementById('studioPhotoSlot');
+
+    if (founderEl) {
+      founderEl.textContent =
+        STUDIO_CONFIG.founderBio ||
+        '[FOUNDER & PRACTICE NOTE PLACEHOLDER: Set STUDIO_CONFIG.founderBio in studio-core.js when ready.]';
+    }
+    if (locEl) {
+      locEl.textContent = STUDIO_CONFIG.address || STUDIO_CONFIG.locationLabel || 'Mumbai & Bengaluru, India';
+    }
+    if (hoursEl) {
+      hoursEl.textContent = STUDIO_CONFIG.hours || '[HOURS PLACEHOLDER: By appointment]';
+    }
+    if (photoSlot) {
+      if (STUDIO_CONFIG.studioPhoto) {
+        const w = STUDIO_CONFIG.studioPhotoWidth || 864;
+        const h = STUDIO_CONFIG.studioPhotoHeight || 1080;
+        photoSlot.innerHTML = `<img src="${STUDIO_CONFIG.studioPhoto}" width="${w}" height="${h}" alt="${STUDIO_CONFIG.studioPhotoAlt || 'INGRAA STUDIO space'}" loading="lazy" />`;
+      } else {
+        photoSlot.innerHTML = `
+          <div class="studio-photo-placeholder" role="img" aria-label="Upcoming studio photograph placeholder">
+            <svg aria-hidden="true" viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.3">
+              <rect x="6" y="8" width="36" height="32" rx="4" />
+              <line x1="6" y1="30" x2="42" y2="30" />
+              <circle cx="17" cy="18" r="3" />
+              <polyline points="14 30 24 20 35 30" />
+            </svg>
+            <strong>[STUDIO PHOTO SLOT: UPCOMING]</strong>
+            <span>Set STUDIO_CONFIG.studioPhoto in studio-core.js to drop in your studio portrait or space photograph.</span>
+          </div>
+        `;
+      }
+    }
+  }
+
   // ==================== ARCHITECTURE INTERFACE ====================
   function renderArchNav() {
     archTabs.innerHTML = ARCH_PROJECTS.map((proj, i) => `
@@ -656,6 +696,7 @@
 
   updateSavedCounter();
   renderGallery();
+  renderStudioAbout();
   renderArchProject();
   updateSolarStudy();
   applyDeepLink(window.location.hash);

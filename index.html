@@ -212,15 +212,31 @@
       </div>
     </section>
 
-    <!-- ==================== STUDIO PHILOSOPHY ==================== -->
+    <!-- ==================== ABOUT & PRACTICE ==================== -->
     <section id="studio" class="studio-section section-shell">
-      <div class="studio-grid">
+      <div class="studio-intro-grid">
         <div class="studio-left reveal">
-          <span class="section-kicker">PRACTICE &amp; ETHOS</span>
+          <span class="section-kicker">ABOUT &amp; PRACTICE</span>
           <h2 class="section-title">Silence is the<br />primary material.</h2>
           <p class="studio-body">
-            INGRAA STUDIO operates in the quiet tension between flat mark-making and inhabited volume. Every artwork is composed as a spatial study; every building begins as a single monochrome drawing stripped to light, mass, and proportion.
+            INGRAA STUDIO works between tactile wall relief and inhabited architecture. Every object strips away surface color so carved plaster, dry carbon, honed basalt, and directional daylight carry the spatial weight. Each edition is produced on archival linen, cotton rag, mineral plaster, or stone built to age quietly in situ.
           </p>
+
+          <p class="studio-founder-note glass-subpanel" id="studioFounderNote">
+            [FOUNDER &amp; PRACTICE NOTE PLACEHOLDER: Edit STUDIO_CONFIG.founderBio in studio-core.js]
+          </p>
+
+          <dl class="studio-meta-list">
+            <div class="studio-meta-item">
+              <dt>Studio Base</dt>
+              <dd id="studioMetaLocation">Mumbai &amp; Bengaluru, India</dd>
+            </div>
+            <div class="studio-meta-item">
+              <dt>Visiting Hours</dt>
+              <dd id="studioMetaHours">[HOURS PLACEHOLDER: By appointment]</dd>
+            </div>
+          </dl>
+
           <div class="studio-signature">
             <span class="mono-micro">INGRAA STUDIO</span>
             <span class="sig-line" aria-hidden="true"></span>
@@ -228,23 +244,57 @@
           </div>
         </div>
 
-        <div class="studio-pillars reveal" style="--delay: 120ms;">
-          <article class="pillar-card glass-panel">
-            <span class="pillar-num mono-micro">01</span>
-            <h3>Form &amp; Restraint</h3>
-            <p>Color is removed so geometry, grain, and micro-relief carry the entire emotional weight of the surface.</p>
-          </article>
-          <article class="pillar-card glass-panel">
-            <span class="pillar-num mono-micro">02</span>
-            <h3>Light as Structure</h3>
-            <p>Directional daylight acts like a drafting tool—carving depth across hand-troweled plaster and board-formed concrete.</p>
-          </article>
-          <article class="pillar-card glass-panel">
-            <span class="pillar-num mono-micro">03</span>
-            <h3>Archival Permanence</h3>
-            <p>Each edition is produced on museum-grade linen, cotton rag, basalt, or mineral plaster to age with serene clarity.</p>
-          </article>
+        <div class="studio-media-col reveal" style="--delay: 90ms;">
+          <div class="studio-photo-frame glass-panel" id="studioPhotoSlot">
+            <!-- Hydrated by script.js from STUDIO_CONFIG.studioPhoto -->
+          </div>
         </div>
+      </div>
+
+      <!-- Two Core Disciplines -->
+      <div class="disciplines-grid reveal" style="--delay: 120ms;">
+        <article class="discipline-card glass-panel">
+          <span class="mono-micro">DIVISION I</span>
+          <h3>Fine Art &amp; Editions</h3>
+          <p>Carved lime-plaster reliefs, compressed charcoal on raw linen, honed basalt monoliths, and darkroom silver gelatin prints for residential and gallery walls.</p>
+          <a href="#collection" class="inline-text-link">Browse selected plates</a>
+        </article>
+        <article class="discipline-card glass-panel">
+          <span class="mono-micro">DIVISION II</span>
+          <h3>Spatial Architecture</h3>
+          <p>Private residences, exhibition pavilions, and acoustic sanctuaries shaped around board-formed concrete planes, stone thresholds, and natural solar rhythm.</p>
+          <a href="#architecture" class="inline-text-link">Open architecture console</a>
+        </article>
+      </div>
+
+      <!-- Acquisition & Commission Process -->
+      <div class="process-block glass-panel reveal" style="--delay: 150ms;">
+        <div class="ledger-head">
+          <span class="mono-tag">HOW COMMISSIONS &amp; ACQUISITIONS WORK</span>
+          <span class="mono-micro">FOUR STAGES</span>
+        </div>
+        <ol class="process-list">
+          <li class="process-row">
+            <span class="mono-micro">01</span>
+            <strong>Inquiry &amp; Context</strong>
+            <span>Share a plate reference, wall dimensions, or architectural brief from your phone or via direct studio desk.</span>
+          </li>
+          <li class="process-row">
+            <span class="mono-micro">02</span>
+            <strong>Viewing or Site Review</strong>
+            <span>Schedule a studio visit, request detail photographs in daylight, or walk the project site together.</span>
+          </li>
+          <li class="process-row">
+            <span class="mono-micro">03</span>
+            <strong>Material &amp; Spatial Proposal</strong>
+            <span>Receive scale elevations, surface samples, framing options, edition availability, and clear timelines.</span>
+          </li>
+          <li class="process-row">
+            <span class="mono-micro">04</span>
+            <strong>Fabrication &amp; Handover</strong>
+            <span>Works are crated with archival provenance certificates; spatial commissions move through site supervision.</span>
+          </li>
+        </ol>
       </div>
 
       <!-- Minimal Exhibitions & Releases Ledger -->
@@ -255,7 +305,7 @@
         </div>
         <div class="ledger-row">
           <span class="mono-micro">2026</span>
-          <strong>Monochrome Gravity — Solo Showcase</strong>
+          <strong>Monochrome Gravity: Solo Showcase</strong>
           <span class="ledger-loc">Mumbai · Gallery IV</span>
           <span class="ledger-status">Current</span>
         </div>
@@ -309,7 +359,7 @@
             <!-- Interactive Architectural Viewport -->
             <div class="arch-viewport-wrap">
               <div class="arch-viewport" id="archViewport" data-mode="visual">
-                <img id="archImage" src="assets/arch-house-silence.jpg" alt="House of Silence — Minimalist poured concrete residence" />
+                <img id="archImage" src="assets/arch-house-silence.jpg" width="1344" height="756" alt="House of Silence: Minimalist poured concrete residence" />
 
                 <!-- Dynamic Solar Shadow Beam Overlay -->
                 <div class="solar-beam" id="solarBeam" aria-hidden="true"></div>
@@ -326,7 +376,7 @@
                   <div class="crosshair ch-tr"></div>
                   <div class="crosshair ch-bl"></div>
                   <div class="crosshair ch-br"></div>
-                  <span class="axis-label axis-x">SECTION A — A′ &nbsp;|&nbsp; SCALE 1:100</span>
+                  <span class="axis-label axis-x">SECTION A - A' &nbsp;|&nbsp; SCALE 1:100</span>
                   <span class="axis-label axis-y">ELEV. +12.40M</span>
                 </div>
 
