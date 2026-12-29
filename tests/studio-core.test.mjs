@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const root = path.resolve(import.meta.dirname, '..');
 const core = require('../studio-core.js');
 
 test('validateInquiryInput rejects invalid fields and flags them individually', () => {
@@ -97,17 +100,23 @@ test('STUDIO_CONFIG and ARTWORKS use the handpaintings schema without architectu
   assert.equal(core.STUDIO_CONFIG.studioPhoto, null);
   assert.deepEqual(core.STUDIO_CONFIG.exhibitions, []);
 
-  assert.ok(core.ARTWORKS.length >= 6);
-  const validCategories = new Set(['canvas', 'paper', 'mixed']);
+  assert.equal(core.ARTWORKS.length, 13);
+  const validCategories = new Set(['canvas', 'upcycled', 'ink']);
+  let bwCount = 0;
 
   for (const art of core.ARTWORKS) {
     assert.ok(validCategories.has(art.category), `Unexpected category: ${art.category}`);
     assert.ok(typeof art.availability === 'string' && art.availability.length > 0);
     assert.ok(typeof art.framed === 'string' && art.framed.length > 0);
     assert.ok(typeof art.detailOrigin === 'string' && art.detailOrigin.length > 0);
-    assert.equal(art.placeholderPhoto, true);
-    assert.equal(art.image.includes('arch-'), false);
+    assert.equal(art.placeholderPhoto, false);
+    assert.equal(fs.existsSync(path.join(root, art.image)), true, `Missing asset on disk: ${art.image}`);
+    assert.ok(art.ambience && /^#[0-9a-fA-F]{6}$/.test(art.ambience.accent), `Invalid ambience accent for ${art.code}`);
+    assert.ok(typeof art.ambience.glow === 'string' && art.ambience.glow.startsWith('rgba('));
+    assert.equal(typeof art.ambience.isMonochrome, 'boolean');
+    if (art.ambience.isMonochrome) bwCount += 1;
     assert.ok(Number.isInteger(art.imageWidth) && art.imageWidth > 0);
     assert.ok(Number.isInteger(art.imageHeight) && art.imageHeight > 0);
   }
+  assert.equal(bwCount, 4);
 });
