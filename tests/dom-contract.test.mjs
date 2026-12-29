@@ -226,9 +226,10 @@ test('Review fixes: Saved-modal focus lock, Alabaster AA contrast, visible previ
   assert.doesNotMatch(css, /\.summary-actions\s+a\[aria-disabled="true"\]\s*\{[^}]*opacity:\s*0\.7/);
   assert.match(css, /\.contact-copy-btn\[aria-disabled="true"\]\s*\{[^}]*border-style:\s*dashed/);
 
-  // 3. No stale dummy hero preview marker; conditional placeholderPhoto guard kept in JS
+  // 3. No stale dummy hero/form preview markers; conditional placeholderPhoto guard kept in JS
   assert.doesNotMatch(html, /PREVIEW SLOT 01/);
   assert.doesNotMatch(html, /art-hero\.jpg/);
+  assert.doesNotMatch(html, /Quiet Study|Quiet Fracture/i);
   assert.match(js, /art\.placeholderPhoto\s*\?\s*'[^']*PREVIEW[^']*'\s*:/);
 
   // 4. Mobile 320px wrap & sticky mobile Lightbox close + compact info padding
