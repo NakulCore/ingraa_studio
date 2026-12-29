@@ -1,5 +1,5 @@
 /* ==========================================================================
-   INGRAA STUDIO - Interactive Art Account & Architecture Interface
+   INGRAA STUDIO - Interactive Handpaintings Showcase
    ========================================================================== */
 
 (() => {
@@ -8,7 +8,6 @@
   const CORE = window.INGRAA_CORE || {};
   const STUDIO_CONFIG = CORE.STUDIO_CONFIG || {};
   const ARTWORKS = CORE.ARTWORKS || [];
-  const ARCH_PROJECTS = CORE.ARCH_PROJECTS || [];
 
   // State
   const STORAGE_SAVED = 'ingraa_saved_ids';
@@ -18,8 +17,6 @@
   let activeFilter = 'all';
   let activeView = 'plates';
   let activeLightboxIndex = 0;
-  let activeArchIndex = 0;
-  let activeArchMode = 'visual';
   let toastTimer = null;
   let releaseFocusTrap = null;
   let lastFocusedTrigger = null;
@@ -33,31 +30,9 @@
 
   const galleryStage = document.getElementById('galleryStage');
   const emptySavedState = document.getElementById('emptySavedState');
+  const emptyStateText = document.getElementById('emptyStateText');
   const savedCountEl = document.getElementById('savedCount');
   const resetFilterBtn = document.getElementById('resetFilterBtn');
-
-  const archTabs = document.getElementById('archTabs');
-  const archIndexCards = document.getElementById('archIndexCards');
-  const archViewport = document.getElementById('archViewport');
-  const archImage = document.getElementById('archImage');
-  const cadOverlay = document.getElementById('cadOverlay');
-  const archHudCode = document.getElementById('archHudCode');
-  const archCoords = document.getElementById('archCoords');
-  const archNumber = document.getElementById('archNumber');
-  const archStatus = document.getElementById('archStatus');
-  const archTitle = document.getElementById('archTitle');
-  const archTypology = document.getElementById('archTypology');
-  const archBrief = document.getElementById('archBrief');
-  const specArea = document.getElementById('specArea');
-  const specYear = document.getElementById('specYear');
-  const specLocation = document.getElementById('specLocation');
-  const specStructure = document.getElementById('specStructure');
-  const archSwatches = document.getElementById('archSwatches');
-  const solarSlider = document.getElementById('solarSlider');
-  const solarTimeLabel = document.getElementById('solarTimeLabel');
-  const solarStats = document.getElementById('solarStats');
-  const solarBeam = document.getElementById('solarBeam');
-  const solarVignette = document.getElementById('solarVignette');
 
   const lightboxModal = document.getElementById('lightboxModal');
   const lightboxMedia = document.getElementById('lightboxMedia');
@@ -69,8 +44,12 @@
   const lbNote = document.getElementById('lbNote');
   const lbMedium = document.getElementById('lbMedium');
   const lbDimensions = document.getElementById('lbDimensions');
+  const lbFramed = document.getElementById('lbFramed');
+  const lbAvailability = document.getElementById('lbAvailability');
   const lbEdition = document.getElementById('lbEdition');
   const lbYear = document.getElementById('lbYear');
+  const lbDetailBtn = document.getElementById('lbDetailBtn');
+  const lbDetailText = document.getElementById('lbDetailText');
   const lbSaveBtn = document.getElementById('lbSaveBtn');
   const lbSaveText = document.getElementById('lbSaveText');
   const lbPrevBtn = document.getElementById('lbPrevBtn');
@@ -170,7 +149,7 @@
 
   const navLinks = Array.from(document.querySelectorAll('.nav-link'));
   const dockLinks = Array.from(document.querySelectorAll('.dock-link'));
-  const observedSections = ['collection', 'studio', 'architecture', 'contact']
+  const observedSections = ['collection', 'studio', 'contact']
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
@@ -246,6 +225,9 @@
     if (activeFilter === 'saved') {
       return ARTWORKS.filter((item) => savedIds.includes(item.id));
     }
+    if (activeFilter === 'available') {
+      return ARTWORKS.filter((item) => String(item.availability || '').toLowerCase() === 'available');
+    }
     return ARTWORKS.filter((item) => item.category === activeFilter);
   }
 
@@ -298,6 +280,12 @@
 
     if (items.length === 0) {
       galleryStage.innerHTML = '';
+      if (emptyStateText) {
+        emptyStateText.textContent =
+          activeFilter === 'saved'
+            ? 'Tap the bookmark icon on any painting to build your viewing list.'
+            : 'No paintings match this filter right now.';
+      }
       emptySavedState.hidden = false;
       return;
     }
@@ -317,7 +305,10 @@
                 <span class="mono-micro">${art.code} · ${art.year}</span>
                 <h3>${art.title}</h3>
               </div>
-              <span class="art-card-sub">${art.categoryLabel}</span>
+              <div class="art-card-right">
+                <span class="art-card-sub">${art.categoryLabel}</span>
+                <span class="card-availability">${art.availability || 'Available'}</span>
+              </div>
             </div>
           </button>
           <button type="button" class="card-save-btn ${isSaved ? 'is-saved' : ''}" data-save-id="${art.id}" aria-label="${isSaved ? 'Remove bookmark for' : 'Bookmark'} ${art.title}" aria-pressed="${isSaved}">
@@ -391,8 +382,34 @@
     lbSaveText.textContent = isSaved ? 'Saved' : 'Save';
   }
 
+  function resetDetailZoom() {
+    if (lightboxMedia) lightboxMedia.classList.remove('is-detail-zoom');
+    if (lightboxImg) lightboxImg.style.transformOrigin = '';
+    if (lbDetailBtn) {
+      lbDetailBtn.classList.remove('is-active');
+      lbDetailBtn.setAttribute('aria-pressed', 'false');
+    }
+    if (lbDetailText) lbDetailText.textContent = 'Detail Zoom';
+  }
+
+  function toggleDetailZoom() {
+    if (!lightboxMedia || !lbDetailBtn) return;
+    const zooming = !lightboxMedia.classList.contains('is-detail-zoom');
+    if (zooming) {
+      const art = ARTWORKS[activeLightboxIndex] || {};
+      if (lightboxImg) lightboxImg.style.transformOrigin = art.detailOrigin || '50% 50%';
+      lightboxMedia.classList.add('is-detail-zoom');
+      lbDetailBtn.classList.add('is-active');
+      lbDetailBtn.setAttribute('aria-pressed', 'true');
+      if (lbDetailText) lbDetailText.textContent = 'Reset Zoom';
+    } else {
+      resetDetailZoom();
+    }
+  }
+
   function renderLightbox() {
     const art = ARTWORKS[activeLightboxIndex];
+    resetDetailZoom();
     lightboxImg.src = art.image;
     lightboxImg.width = art.imageWidth;
     lightboxImg.height = art.imageHeight;
@@ -403,6 +420,8 @@
     lbNote.textContent = art.note;
     lbMedium.textContent = art.medium;
     lbDimensions.textContent = art.dimensions;
+    if (lbFramed) lbFramed.textContent = art.framed || 'Unframed';
+    if (lbAvailability) lbAvailability.textContent = art.availability || 'Available';
     lbEdition.textContent = art.edition;
     lbYear.textContent = art.year;
     syncLightboxSaveState();
@@ -422,6 +441,7 @@
   }
 
   function closeLightbox() {
+    resetDetailZoom();
     lightboxModal.hidden = true;
     document.body.classList.remove('modal-open');
     if (releaseFocusTrap) {
@@ -473,6 +493,10 @@
     }, { passive: true });
   }
 
+  if (lbDetailBtn) {
+    lbDetailBtn.addEventListener('click', toggleDetailZoom);
+  }
+
   lbSaveBtn.addEventListener('click', () => {
     toggleSave(ARTWORKS[activeLightboxIndex].id);
   });
@@ -480,7 +504,7 @@
   lbInquireBtn.addEventListener('click', () => {
     const art = ARTWORKS[activeLightboxIndex];
     closeLightbox();
-    openInquiry('Art Acquisition', `${art.code} · ${art.title}`);
+    openInquiry('Buy Original', `${art.code} · ${art.title}`);
   });
 
   // ==================== ABOUT & STUDIO PROFILE ====================
@@ -489,6 +513,7 @@
     const locEl = document.getElementById('studioMetaLocation');
     const hoursEl = document.getElementById('studioMetaHours');
     const photoSlot = document.getElementById('studioPhotoSlot');
+    const exhibitionsList = document.getElementById('studioExhibitionsList');
 
     if (founderEl) {
       founderEl.textContent =
@@ -521,114 +546,27 @@
         `;
       }
     }
-  }
-
-  // ==================== ARCHITECTURE INTERFACE ====================
-  function updateArchNavSelection() {
-    archTabs.querySelectorAll('[data-arch-index]').forEach((tab) => {
-      const active = Number(tab.dataset.archIndex) === activeArchIndex;
-      tab.classList.toggle('is-active', active);
-      tab.setAttribute('aria-selected', String(active));
-    });
-    archIndexCards.querySelectorAll('[data-arch-index]').forEach((card) => {
-      const active = Number(card.dataset.archIndex) === activeArchIndex;
-      card.classList.toggle('is-active', active);
-    });
-  }
-
-  function renderArchNav() {
-    if (archTabs.children.length === ARCH_PROJECTS.length && archIndexCards.children.length === ARCH_PROJECTS.length) {
-      updateArchNavSelection();
-      return;
+    if (exhibitionsList) {
+      const shows = Array.isArray(STUDIO_CONFIG.exhibitions) ? STUDIO_CONFIG.exhibitions : [];
+      if (shows.length > 0) {
+        exhibitionsList.innerHTML = shows.map((item) => `
+          <div class="ledger-row">
+            <span class="mono-micro">${item.year || ''}</span>
+            <strong>${item.title || ''}</strong>
+            <span class="ledger-loc">${item.venue || ''}</span>
+            <span class="ledger-status">${item.status || 'Listed'}</span>
+          </div>
+        `).join('');
+      } else {
+        exhibitionsList.innerHTML = `
+          <div class="ledger-empty">
+            <strong>[EXHIBITIONS &amp; SHOWS: UPCOMING]</strong>
+            <span>Exhibition history and upcoming gallery dates can be added via STUDIO_CONFIG.exhibitions in studio-core.js.</span>
+          </div>
+        `;
+      }
     }
-
-    archTabs.innerHTML = ARCH_PROJECTS.map((proj, i) => `
-      <button type="button" class="arch-tab ${i === activeArchIndex ? 'is-active' : ''}" data-arch-index="${i}" role="tab" aria-selected="${i === activeArchIndex}">
-        <span>${proj.index}</span>${proj.shortTitle}
-      </button>
-    `).join('');
-
-    archIndexCards.innerHTML = ARCH_PROJECTS.map((proj, i) => `
-      <button type="button" class="arch-mini-card ${i === activeArchIndex ? 'is-active' : ''}" data-arch-index="${i}">
-        <span class="mono-micro">${proj.code} · ${proj.year}</span>
-        <h4>${proj.title}</h4>
-        <p>${proj.typology} · ${proj.area}</p>
-      </button>
-    `).join('');
   }
-
-  function renderArchProject() {
-    const proj = ARCH_PROJECTS[activeArchIndex];
-    archImage.src = proj.image;
-    archImage.alt = proj.alt;
-    archViewport.dataset.crop = proj.crop;
-    archViewport.dataset.mode = activeArchMode;
-    cadOverlay.innerHTML = proj.cadSvg;
-
-    const modeLabel = activeArchMode === 'cad' ? 'CAD ELEVATION' : activeArchMode === 'matrix' ? 'GRID MATRIX' : 'PHOTO STUDY';
-    archHudCode.textContent = `${proj.code} · ${modeLabel}`;
-    archCoords.textContent = proj.coords;
-    archNumber.textContent = `STUDY ${proj.index} / ${pad2(ARCH_PROJECTS.length)}`;
-    archStatus.textContent = proj.status;
-    archTitle.textContent = proj.title;
-    archTypology.textContent = proj.typology;
-    archBrief.textContent = proj.brief;
-    specArea.textContent = proj.area;
-    specYear.textContent = proj.year;
-    specLocation.textContent = proj.location;
-    specStructure.textContent = proj.structure;
-
-    archSwatches.innerHTML = proj.materials.map((m) => `
-      <span class="swatch-chip">
-        <span class="swatch-dot" style="background:${m.tone};"></span>
-        ${m.name}
-      </span>
-    `).join('');
-
-    renderArchNav();
-  }
-
-  document.addEventListener('click', (e) => {
-    const archBtn = e.target.closest('[data-arch-index]');
-    if (archBtn) {
-      activeArchIndex = Number(archBtn.dataset.archIndex);
-      renderArchProject();
-    }
-  });
-
-  document.querySelectorAll('.mode-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeArchMode = btn.dataset.archMode;
-      document.querySelectorAll('.mode-btn').forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-pressed', String(active));
-      });
-      renderArchProject();
-    });
-  });
-
-  // Interactive Solar Angle / Shadow Study
-  function updateSolarStudy() {
-    const val = parseFloat(solarSlider.value);
-    const metrics = CORE.formatSolarMetrics
-      ? CORE.formatSolarMetrics(val)
-      : { timeLabel: '09:30 IST', altDeg: 38, azDeg: 104, beamX: 25, beamOpacity: '0.35', angle: 120, darkAlpha: '0.24' };
-
-    solarTimeLabel.textContent = metrics.timeLabel;
-    solarStats.textContent = `ALT ${metrics.altDeg}° · AZ ${metrics.azDeg}°`;
-
-    solarBeam.style.opacity = metrics.beamOpacity;
-    solarBeam.style.background = `linear-gradient(${metrics.angle}deg, transparent ${Math.max(0, metrics.beamX - 28)}%, rgba(255,255,255,0.65) ${metrics.beamX}%, transparent ${Math.min(100, metrics.beamX + 26)}%)`;
-    solarVignette.style.background = `radial-gradient(circle at ${metrics.beamX}% 18%, rgba(255,255,255,0.06) 0%, rgba(0,0,0,${metrics.darkAlpha}) 78%)`;
-  }
-
-  solarSlider.addEventListener('input', updateSolarStudy);
-
-  document.getElementById('archInquireBtn').addEventListener('click', (e) => {
-    const proj = ARCH_PROJECTS[activeArchIndex];
-    openInquiry('Architecture Commission', `${proj.code} · ${proj.title}`, e.currentTarget);
-  });
 
   // ==================== CONTACT DESK, VCARD & UNIFIED INQUIRY ====================
   async function copyTextWithToast(text, successMsg) {
@@ -867,10 +805,10 @@
   const contactIntentInput = document.getElementById('contactIntent');
   const contactMessageInput = document.getElementById('contactMessage');
   const intentPlaceholders = {
-    'Art Acquisition': 'Share which plate, dimensions, or framing preference you are considering...',
-    'Architecture Commission': 'Share site location, typology, approximate area, and timeline...',
-    'Studio Visit': 'Share your preferred date window and whether you want to view works or discuss a project...',
-    'Press & Exhibitions': 'Share publication, curatorial request, or exhibition schedule...'
+    'Buy Original': 'Share which painting you are interested in, preferred framing, or shipping city...',
+    'Custom Commission': 'Share wall dimensions, room lighting photos, palette mood, and target timeline...',
+    'Studio Viewing': 'Share your preferred date window to visit and inspect works in natural light...',
+    'Gallery / Press': 'Share exhibition schedule, publication context, or loan inquiry...'
   };
 
   intentChips.forEach((chip) => {
@@ -894,7 +832,7 @@
   if (contactShareBtn) contactShareBtn.addEventListener('click', shareStudio);
 
   // ==================== INQUIRY DRAWER ====================
-  function openInquiry(discipline = 'Art Acquisition', reference = '', triggerEl = null) {
+  function openInquiry(discipline = 'Buy Original', reference = '', triggerEl = null) {
     lastFocusedTrigger = triggerEl || document.activeElement;
     inquiryForm.hidden = false;
     inquirySuccess.hidden = true;
@@ -922,7 +860,7 @@
 
   ['openInquiryBtn', 'footerInquireBtn'].forEach((id) => {
     const btn = document.getElementById(id);
-    if (btn) btn.addEventListener('click', (e) => openInquiry('Art Acquisition', '', e.currentTarget));
+    if (btn) btn.addEventListener('click', (e) => openInquiry('Buy Original', '', e.currentTarget));
   });
 
   document.getElementById('closeInquiryBtn').addEventListener('click', closeInquiry);
@@ -973,11 +911,9 @@
       if (!inquiryDrawer.hidden) closeInquiry();
     } else if (!lightboxModal.hidden) {
       if (e.key === 'ArrowRight') {
-        activeLightboxIndex = (activeLightboxIndex + 1) % ARTWORKS.length;
-        renderLightbox();
+        stepLightbox(1);
       } else if (e.key === 'ArrowLeft') {
-        activeLightboxIndex = (activeLightboxIndex - 1 + ARTWORKS.length) % ARTWORKS.length;
-        renderLightbox();
+        stepLightbox(-1);
       }
     }
   });
@@ -1049,34 +985,27 @@
     if (target.type === 'art') {
       const idx = ARTWORKS.findIndex((a) => a.id.toLowerCase() === target.id);
       if (idx !== -1) openLightbox(idx);
-    } else if (target.type === 'arch') {
-      const idx = ARCH_PROJECTS.findIndex((p) => p.id.toLowerCase() === target.id);
-      if (idx !== -1) {
-        activeArchIndex = idx;
-        renderArchProject();
-        const archSec = document.getElementById('architecture');
-        if (archSec) archSec.scrollIntoView({ behavior: 'smooth' });
-      }
     }
   }
 
   window.addEventListener('hashchange', () => applyDeepLink(window.location.hash));
 
   // Sync dynamic counts & Initial Render
+  const availableCount = ARTWORKS.filter(
+    (item) => String(item.availability || '').toLowerCase() === 'available'
+  ).length;
   const worksCountEl = document.getElementById('worksCount');
-  const spacesCountEl = document.getElementById('spacesCount');
+  const availableCountEl = document.getElementById('availableCount');
   const heroWorksEl = document.getElementById('heroWorksCount');
-  const heroSpacesEl = document.getElementById('heroSpacesCount');
+  const heroAvailableEl = document.getElementById('heroAvailableCount');
   if (worksCountEl) worksCountEl.textContent = pad2(ARTWORKS.length);
-  if (spacesCountEl) spacesCountEl.textContent = pad2(ARCH_PROJECTS.length);
+  if (availableCountEl) availableCountEl.textContent = pad2(availableCount);
   if (heroWorksEl) heroWorksEl.textContent = pad2(ARTWORKS.length);
-  if (heroSpacesEl) heroSpacesEl.textContent = pad2(ARCH_PROJECTS.length);
+  if (heroAvailableEl) heroAvailableEl.textContent = pad2(availableCount);
 
   updateSavedCounter();
   renderGallery();
   renderStudioAbout();
   renderContactDesk();
-  renderArchProject();
-  updateSolarStudy();
   applyDeepLink(window.location.hash);
 })();
