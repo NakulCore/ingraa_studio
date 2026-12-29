@@ -334,6 +334,12 @@ input[type="range"] {
   pointer-events: none;
 }
 
+.glass-nav,
+.mobile-bottom-dock {
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+}
+
 .glass-nav {
   pointer-events: auto;
   display: flex;
@@ -345,8 +351,6 @@ input[type="range"] {
   padding: 6px 8px 6px 14px;
   border-radius: var(--radius-pill);
   background: var(--glass-bg-strong);
-  backdrop-filter: blur(32px) saturate(190%);
-  -webkit-backdrop-filter: blur(32px) saturate(190%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
   transition: width 0.4s var(--ease-apple), background 0.35s var(--ease-apple), transform 0.35s var(--ease-apple);
@@ -2472,8 +2476,8 @@ html[data-theme="alabaster"] .icon-sun { display: none; }
 /* Reveal Animations */
 .reveal {
   opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.85s var(--ease-smooth), transform 0.85s var(--ease-smooth);
+  transform: translateY(14px);
+  transition: opacity 0.52s var(--ease-smooth), transform 0.52s var(--ease-smooth);
   transition-delay: var(--delay, 0ms);
 }
 
@@ -2488,7 +2492,7 @@ html[data-theme="alabaster"] .icon-sun { display: none; }
 @media (max-width: 1080px) {
   .hero-grid {
     grid-template-columns: 1fr;
-    gap: 54px;
+    gap: 44px;
   }
 
   .hero-visual {
@@ -2498,10 +2502,6 @@ html[data-theme="alabaster"] .icon-sun { display: none; }
   .chip-bottom-left {
     left: 16px;
     bottom: 92px;
-  }
-
-  .chip-top-right {
-    right: 16px;
   }
 
   .account-strip {

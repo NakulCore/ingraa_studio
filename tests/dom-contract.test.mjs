@@ -150,3 +150,22 @@ test('Task 5: inline #contact desk, vCard, guarded placeholders, bottom-sheet dr
   assert.match(js, /function bindInquiryForm/);
   assert.doesNotMatch(html + js, /(mailto|tel):null|wa\.me\/null/);
 });
+
+test('Task 6: scroll choreography uses rAF progress, reduced-motion guard, and backdrop-filter dose cap', () => {
+  const html = readRepoFile('index.html');
+  const css = readRepoFile('styles.css');
+  const js = readRepoFile('script.js');
+
+  const backdropMatches = css.match(/^\s*backdrop-filter:/gm) || [];
+  assert.ok(backdropMatches.length <= 2, `Expected <= 2 backdrop-filter rules, found ${backdropMatches.length}`);
+  assert.doesNotMatch(css, /@keyframes\s+(driftA|driftB|pulseSoft|scanLine)/);
+  assert.doesNotMatch(css, /^\s*\.orb\b/m);
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+
+  const viewportMeta = html.match(/<meta[^>]+name="viewport"[^>]*>/i)?.[0] || '';
+  assert.doesNotMatch(viewportMeta, /user-scalable\s*=\s*no|maximum-scale\s*=\s*1(\.0)?/i);
+
+  assert.match(js, /function initSmoothScrollChoreography/);
+  assert.match(js, /requestAnimationFrame/);
+  assert.match(js, /prefers-reduced-motion:\s*reduce/);
+});
