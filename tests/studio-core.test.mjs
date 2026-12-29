@@ -72,40 +72,42 @@ test('buildVCard outputs vCard 3.0 omitting null placeholder contact lines', () 
   assert.ok(populatedCard.includes('ADR;TYPE=WORK:;;Kala Ghoda\\, Mumbai;;;;'));
 });
 
-test('parseDeepLinkHash resolves artwork, architecture, and unknown hashes', () => {
+test('parseDeepLinkHash resolves artwork hashes and ignores legacy arch or unknown hashes', () => {
   assert.deepEqual(core.parseDeepLinkHash('#art=ig-002'), { type: 'art', id: 'ig-002' });
-  assert.deepEqual(core.parseDeepLinkHash('#arch=ar-03'), { type: 'arch', id: 'ar-03' });
+  assert.deepEqual(core.parseDeepLinkHash('#ART=IG-004'), { type: 'art', id: 'ig-004' });
+  assert.deepEqual(core.parseDeepLinkHash('#arch=ar-03'), { type: null, id: null });
   assert.deepEqual(core.parseDeepLinkHash('#collection'), { type: null, id: null });
   assert.deepEqual(core.parseDeepLinkHash(''), { type: null, id: null });
 });
 
-test('formatSolarMetrics computes readable IST time and solar beam geometry', () => {
-  const morning = core.formatSolarMetrics(9.5);
-  assert.equal(morning.timeLabel, '09:30 IST');
-  assert.equal(typeof morning.altDeg, 'number');
-  assert.equal(typeof morning.azDeg, 'number');
-  assert.ok(Number.isFinite(morning.beamX));
-});
+test('STUDIO_CONFIG and ARTWORKS use the handpaintings schema without architecture catalog', () => {
+  assert.equal(core.ARCH_PROJECTS, undefined);
+  assert.equal(core.formatSolarMetrics, undefined);
 
-test('STUDIO_CONFIG, ARTWORKS, and ARCH_PROJECTS have zero em dashes and explicit image dimensions', () => {
   const serialized = JSON.stringify({
     STUDIO_CONFIG: core.STUDIO_CONFIG,
-    ARTWORKS: core.ARTWORKS,
-    ARCH_PROJECTS: core.ARCH_PROJECTS
+    ARTWORKS: core.ARTWORKS
   });
   assert.equal(serialized.includes('\u2014'), false, 'Found em dash in studio data');
 
+  assert.equal(core.STUDIO_CONFIG.tagline, 'Original Handpaintings');
   assert.equal(core.STUDIO_CONFIG.email, null);
   assert.equal(core.STUDIO_CONFIG.whatsapp, null);
   assert.equal(core.STUDIO_CONFIG.phone, null);
   assert.equal(core.STUDIO_CONFIG.studioPhoto, null);
+  assert.deepEqual(core.STUDIO_CONFIG.exhibitions, []);
+
+  assert.ok(core.ARTWORKS.length >= 6);
+  const validCategories = new Set(['canvas', 'paper', 'mixed']);
 
   for (const art of core.ARTWORKS) {
+    assert.ok(validCategories.has(art.category), `Unexpected category: ${art.category}`);
+    assert.ok(typeof art.availability === 'string' && art.availability.length > 0);
+    assert.ok(typeof art.framed === 'string' && art.framed.length > 0);
+    assert.ok(typeof art.detailOrigin === 'string' && art.detailOrigin.length > 0);
+    assert.equal(art.placeholderPhoto, true);
+    assert.equal(art.image.includes('arch-'), false);
     assert.ok(Number.isInteger(art.imageWidth) && art.imageWidth > 0);
     assert.ok(Number.isInteger(art.imageHeight) && art.imageHeight > 0);
-  }
-  for (const proj of core.ARCH_PROJECTS) {
-    assert.ok(Number.isInteger(proj.imageWidth) && proj.imageWidth > 0);
-    assert.ok(Number.isInteger(proj.imageHeight) && proj.imageHeight > 0);
   }
 });
