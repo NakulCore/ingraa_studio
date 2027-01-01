@@ -22,9 +22,9 @@
     handle: '@ingraa_studio',
     instagramUrl: 'https://instagram.com/ingraa_studio',
     locationLabel: 'India',
-    email: null,
-    whatsapp: null,
-    phone: null,
+    email: 'ingraa.studio@gmail.com',
+    whatsapp: '+91 97394 51047',
+    phone: '+91 96203 97711',
     address: null,
     hours: null,
     founderBio: null,
@@ -712,6 +712,13 @@
 
     if (cleanText(config.phone)) {
       lines.push(`TEL;TYPE=WORK,VOICE:${cleanText(config.phone)}`);
+    }
+    if (cleanText(config.whatsapp)) {
+      const phoneDigits = cleanText(config.phone).replace(/\D/g, '');
+      const waDigits = cleanText(config.whatsapp).replace(/\D/g, '');
+      if (waDigits && waDigits !== phoneDigits) {
+        lines.push(`TEL;TYPE=CELL:${cleanText(config.whatsapp)}`);
+      }
     }
     if (cleanText(config.email)) {
       lines.push(`EMAIL;TYPE=INTERNET:${cleanText(config.email)}`);

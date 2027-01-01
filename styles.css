@@ -1278,10 +1278,13 @@ html[data-theme="alabaster"] .icon-sun { display: none; }
   align-items: center;
   min-height: 44px;
   padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid var(--glass-border-strong);
+  background: transparent;
   font-size: 0.86rem;
   font-weight: 500;
   color: var(--fg);
-  border-bottom: 1px solid var(--glass-border-strong);
+  cursor: pointer;
   transition: opacity 0.2s ease, border-color 0.2s ease;
 }
 

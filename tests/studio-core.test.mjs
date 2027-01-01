@@ -51,21 +51,30 @@ test('buildInquiryMailto guards unconfigured email and encodes configured mailto
   assert.ok(uri.includes(encodeURIComponent('Checking availability.')));
 });
 
-test('buildVCard outputs vCard 3.0 omitting null placeholder contact lines', () => {
-  const baseCard = core.buildVCard(core.STUDIO_CONFIG, 'https://ingraa.example/#collection');
-  assert.ok(baseCard.includes('BEGIN:VCARD'));
-  assert.ok(baseCard.includes('VERSION:3.0'));
-  assert.ok(baseCard.includes('FN:INGRAA STUDIO'));
-  assert.ok(baseCard.includes('URL:https://ingraa.example/#collection'));
-  assert.ok(!baseCard.includes('EMAIL;'));
-  assert.ok(!baseCard.includes('TEL;'));
-  assert.ok(!baseCard.includes('ADR;'));
+test('buildVCard outputs vCard 3.0 with real contact info and omits null placeholder lines', () => {
+  const emptyCard = core.buildVCard(
+    { ...core.STUDIO_CONFIG, email: null, phone: null, whatsapp: null, address: null },
+    'https://ingraa.example/#collection'
+  );
+  assert.ok(emptyCard.includes('BEGIN:VCARD'));
+  assert.ok(emptyCard.includes('VERSION:3.0'));
+  assert.ok(emptyCard.includes('FN:INGRAA STUDIO'));
+  assert.ok(emptyCard.includes('URL:https://ingraa.example/#collection'));
+  assert.ok(!emptyCard.includes('EMAIL;'));
+  assert.ok(!emptyCard.includes('TEL;'));
+  assert.ok(!emptyCard.includes('ADR;'));
+
+  const liveCard = core.buildVCard(core.STUDIO_CONFIG, 'https://ingraa.example/');
+  assert.ok(liveCard.includes('EMAIL;TYPE=INTERNET:ingraa.studio@gmail.com'));
+  assert.ok(liveCard.includes('TEL;TYPE=WORK,VOICE:+91 96203 97711'));
+  assert.ok(liveCard.includes('TEL;TYPE=CELL:+91 97394 51047'));
 
   const populatedCard = core.buildVCard(
     {
       ...core.STUDIO_CONFIG,
       email: 'desk@ingraastudio.com',
       phone: '+91 98200 00000',
+      whatsapp: '+91 98200 00000',
       address: 'Kala Ghoda, Mumbai'
     },
     'https://ingraa.example/'
@@ -94,9 +103,9 @@ test('STUDIO_CONFIG and ARTWORKS use the handpaintings schema without architectu
   assert.equal(serialized.includes('\u2014'), false, 'Found em dash in studio data');
 
   assert.equal(core.STUDIO_CONFIG.tagline, 'Original Handpaintings');
-  assert.equal(core.STUDIO_CONFIG.email, null);
-  assert.equal(core.STUDIO_CONFIG.whatsapp, null);
-  assert.equal(core.STUDIO_CONFIG.phone, null);
+  assert.equal(core.STUDIO_CONFIG.email, 'ingraa.studio@gmail.com');
+  assert.equal(core.STUDIO_CONFIG.whatsapp, '+91 97394 51047');
+  assert.equal(core.STUDIO_CONFIG.phone, '+91 96203 97711');
   assert.equal(core.STUDIO_CONFIG.studioPhoto, null);
   assert.deepEqual(core.STUDIO_CONFIG.exhibitions, []);
 

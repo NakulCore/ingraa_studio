@@ -238,6 +238,7 @@ test('Review fixes: Saved-modal focus lock, Alabaster AA contrast, visible previ
   assert.doesNotMatch(css, /\.contact-action-card\[aria-disabled="true"\]\s*\{[^}]*opacity:\s*0\.85/);
   assert.doesNotMatch(css, /\.summary-actions\s+a\[aria-disabled="true"\]\s*\{[^}]*opacity:\s*0\.7/);
   assert.match(css, /\.contact-copy-btn\[aria-disabled="true"\]\s*\{[^}]*border-style:\s*dashed/);
+  assert.match(css, /\.inline-text-link\s*\{[^}]*background:\s*transparent/);
 
   // 3. No stale dummy hero/form preview markers; conditional placeholderPhoto guard kept in JS
   assert.doesNotMatch(html, /PREVIEW SLOT 01/);

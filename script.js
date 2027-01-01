@@ -966,7 +966,7 @@
         id: 'contactCallAction',
         label: 'Direct Call',
         value: phoneVal || '[PHONE PLACEHOLDER: studio-core.js]',
-        href: phoneVal ? `tel:${phoneVal}` : '#contact',
+        href: phoneVal ? `tel:${phoneVal.replace(/[^\d+]/g, '')}` : '#contact',
         configured: Boolean(phoneVal),
         badge: phoneVal ? 'Call' : 'Placeholder'
       },
