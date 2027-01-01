@@ -26,7 +26,6 @@
     whatsapp: '+91 97394 51047',
     phone: '+91 96203 97711',
     address: null,
-    hours: null,
     founderBio:
       "From intimate pencil strokes on paper to monumental civic walls: INGRAA STUDIO evolved by carrying high-contrast portrait discipline out of the sketchbook and onto public architecture, led by our public wall murals at Bengaluru's Freedom Park alongside original canvases and upcycled media.",
     studioPhoto: null,

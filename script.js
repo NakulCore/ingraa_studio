@@ -210,32 +210,8 @@
   }
 
   // Art Collection Rendering
-  function syncFilterLabels() {
-    const counts = {
-      all: ARTWORKS.length,
-      canvas: ARTWORKS.filter((a) => a.category === 'canvas').length,
-      upcycled: ARTWORKS.filter((a) => a.category === 'upcycled').length,
-      ink: ARTWORKS.filter((a) => a.category === 'ink').length,
-      bw: ARTWORKS.filter((a) => Boolean(a.ambience && a.ambience.isMonochrome)).length,
-      saved: savedIds.length
-    };
-    const labels = {
-      all: `All (${counts.all})`,
-      canvas: `Canvas (${counts.canvas})`,
-      upcycled: `Upcycled (${counts.upcycled})`,
-      ink: `Pen & Ink (${counts.ink})`,
-      bw: `B&W (${counts.bw})`,
-      saved: `Saved (${counts.saved})`
-    };
-    document.querySelectorAll('.filter-pill[data-filter]').forEach((pill) => {
-      const key = pill.dataset.filter;
-      if (labels[key]) pill.textContent = labels[key];
-    });
-  }
-
   function updateSavedCounter() {
     savedCountEl.textContent = pad2(savedIds.length);
-    syncFilterLabels();
   }
 
   function updateGallerySaveButtons() {
@@ -895,7 +871,6 @@
   function renderStudioAbout() {
     const founderEl = document.getElementById('studioFounderNote');
     const locEl = document.getElementById('studioMetaLocation');
-    const hoursEl = document.getElementById('studioMetaHours');
     const photoSlot = document.getElementById('studioPhotoSlot');
     const exhibitionsList = document.getElementById('studioExhibitionsList');
 
@@ -907,17 +882,12 @@
     if (locEl) {
       locEl.textContent = STUDIO_CONFIG.address || STUDIO_CONFIG.locationLabel || 'Mumbai & Bengaluru, India';
     }
-    if (hoursEl) {
-      hoursEl.textContent = STUDIO_CONFIG.hours || '[HOURS PLACEHOLDER: By appointment]';
-    }
     if (photoSlot) {
       if (STUDIO_CONFIG.studioPhoto) {
         const w = STUDIO_CONFIG.studioPhotoWidth || 864;
         const h = STUDIO_CONFIG.studioPhotoHeight || 1080;
-        photoSlot.classList.remove('is-placeholder-frame');
         photoSlot.innerHTML = `<img src="${STUDIO_CONFIG.studioPhoto}" width="${w}" height="${h}" alt="${STUDIO_CONFIG.studioPhotoAlt || 'INGRAA STUDIO space'}" loading="lazy" />`;
       } else {
-        photoSlot.classList.add('is-placeholder-frame');
         photoSlot.innerHTML = `
           <div class="studio-photo-placeholder" role="img" aria-label="Upcoming studio photograph placeholder">
             <svg aria-hidden="true" viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.3">
@@ -926,10 +896,8 @@
               <circle cx="17" cy="18" r="3" />
               <polyline points="14 30 24 20 35 30" />
             </svg>
-            <div>
-              <strong>[STUDIO PHOTO SLOT: UPCOMING]</strong>
-              <span>Set STUDIO_CONFIG.studioPhoto in studio-core.js to drop in your studio portrait or space photograph.</span>
-            </div>
+            <strong>[STUDIO PHOTO SLOT: UPCOMING]</strong>
+            <span>Set STUDIO_CONFIG.studioPhoto in studio-core.js to drop in your studio portrait or space photograph.</span>
           </div>
         `;
       }
@@ -1006,21 +974,19 @@
           <span class="mono-tag">02 · FREEDOM PARK, BENGALURU</span>
           <strong>From Pencil Strokes to Public Wall Display</strong>
         </div>
-        <div class="evolution-murals-wrap">
-          <div class="evolution-murals-top">
-            ${renderCard(ahimsa, 'evolution-card-portrait')}
-            <div class="evolution-murals-right">
-              <div class="evolution-callout">
-                <span class="mono-micro">CIVIC SCALE TRANSITION</span>
-                <p>Each monochrome portrait study moved directly from paper onto outdoor civic walls in warm ochre and saffron tones celebrating India's freedom struggle.</p>
-              </div>
-              ${renderCard(satyagraha, 'evolution-card-wide')}
+        <div class="evolution-murals-top">
+          ${renderCard(ahimsa, 'evolution-card-portrait')}
+          <div class="evolution-murals-right">
+            <div class="evolution-callout">
+              <span class="mono-micro">CIVIC SCALE TRANSITION</span>
+              <p>Each monochrome portrait study moved directly from paper onto outdoor civic walls in warm ochre and saffron tones celebrating India's freedom struggle.</p>
             </div>
+            ${renderCard(satyagraha, 'evolution-card-wide')}
           </div>
-          <div class="evolution-murals-bottom">
-            ${renderCard(purnaSwaraj, 'evolution-card-wide')}
-            ${renderCard(industry, 'evolution-card-wide')}
-          </div>
+        </div>
+        <div class="evolution-murals-bottom">
+          ${renderCard(purnaSwaraj, 'evolution-card-wide')}
+          ${renderCard(industry, 'evolution-card-wide')}
         </div>
       </article>
     `;
