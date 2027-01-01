@@ -619,7 +619,6 @@
     galleryStage.innerHTML = items.map((art) => {
       const idx = ARTWORKS.findIndex((a) => a.id === art.id);
       const isSaved = savedIds.includes(art.id);
-      const codeMeta = `${art.code} · ${art.year}${art.placeholderPhoto ? ' · PREVIEW' : ''}`;
       return `
         <article class="art-card" data-span="${art.span}" data-aspect="${art.aspect}" data-art-index="${idx}">
           <button type="button" class="art-card-trigger" data-open-art="${idx}" aria-label="Open ${art.title} (${art.code})">
@@ -627,14 +626,7 @@
               <img src="${art.image}" width="${art.imageWidth}" height="${art.imageHeight}" alt="${art.alt}" loading="lazy" />
             </span>
             <span class="art-card-meta">
-              <span class="art-card-left">
-                <span class="mono-micro">${codeMeta}</span>
-                <span class="art-card-title">${art.title}</span>
-              </span>
-              <span class="art-card-right">
-                <span class="art-card-sub">${art.categoryLabel}</span>
-                <span class="card-availability">${art.availability || 'On Inquiry'}</span>
-              </span>
+              <span class="art-card-title">${art.title}</span>
             </span>
           </button>
           <button type="button" class="card-save-btn ${isSaved ? 'is-saved' : ''}" data-save-id="${art.id}" aria-label="${isSaved ? 'Remove bookmark for' : 'Bookmark'} ${art.title}" aria-pressed="${isSaved}">

@@ -244,7 +244,8 @@ test('Review fixes: Saved-modal focus lock, Alabaster AA contrast, visible previ
   assert.doesNotMatch(html, /PREVIEW SLOT 01/);
   assert.doesNotMatch(html, /art-hero\.jpg/);
   assert.doesNotMatch(html, /Quiet Study|Quiet Fracture/i);
-  assert.match(js, /art\.placeholderPhoto\s*\?\s*'[^']*PREVIEW[^']*'\s*:/);
+  assert.match(js, /lbCode\.textContent\s*=\s*art\.placeholderPhoto\s*\?\s*`\$\{art\.code\}[^`]*PREVIEW PHOTO`\s*:\s*art\.code/);
+  assert.doesNotMatch(js, /class="art-card-sub"|class="card-availability"|const codeMeta\b/);
 
   // 4. Mobile 320px wrap & sticky mobile Lightbox close + compact centered media + info padding
   assert.match(css, /\.contact-action-main strong\s*\{[^}]*overflow-wrap:\s*anywhere/);
@@ -297,9 +298,8 @@ test('Hero Picture Scroller & Aligned Gallery Grid: prev/next hero scrolling and
   assert.match(css, /\.view-plates\s+\.art-img-box\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*5/);
   assert.match(css, /\.view-plates\s+\.art-img-box img\s*\{[^}]*object-fit:\s*contain/);
 
-  // Mobile layout alignment & performance: minmax(0, 1fr) hero column, nowrap availability, 2-col compact mobile gallery
+  // Mobile layout alignment & performance: minmax(0, 1fr) hero column, 2-col compact mobile gallery
   assert.match(css, /@media\s*\(max-width:\s*1080px\)\s*\{[\s\S]*?\.hero-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
-  assert.match(css, /\.card-availability\s*\{[^}]*white-space:\s*nowrap/);
   assert.match(css, /@media\s*\(max-width:\s*640px\)\s*\{[\s\S]*?\.gallery-stage\.view-plates\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(css, /@media\s*\(max-width:\s*359px\)\s*\{[\s\S]*?\.gallery-stage\.view-plates\s*\{[^}]*grid-template-columns:\s*1fr/);
 });
