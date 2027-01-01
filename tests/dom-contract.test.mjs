@@ -295,7 +295,10 @@ test('Hero Picture Scroller & Aligned Gallery Grid: prev/next hero scrolling and
     assert.ok(html.includes(`id="${id}"`), `Missing #${id} in index.html`);
   }
 
+  assert.match(css, /\.hero-img-wrap\s*\{[^}]*width:\s*100%/);
   assert.match(css, /\.hero-img-wrap img\s*\{[^}]*object-fit:\s*contain/);
+  assert.match(css, /\.hero-nav:hover[\s\S]*?translateY\(-50%\)/);
+  assert.match(css, /\.hero-nav:active[\s\S]*?translateY\(-50%\)/);
   assert.match(js, /function setHeroArtwork\(/);
   assert.match(js, /heroPrevBtn/);
   assert.match(js, /heroNextBtn/);
