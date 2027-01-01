@@ -869,18 +869,31 @@
 
   // ==================== ABOUT & STUDIO PROFILE ====================
   function renderStudioAbout() {
+    const artistBioEl = document.getElementById('studioArtistBio');
     const founderEl = document.getElementById('studioFounderNote');
     const locEl = document.getElementById('studioMetaLocation');
+    const trainingEl = document.getElementById('studioMetaTraining');
     const photoSlot = document.getElementById('studioPhotoSlot');
     const exhibitionsList = document.getElementById('studioExhibitionsList');
 
+    if (artistBioEl && Array.isArray(STUDIO_CONFIG.artistBio) && STUDIO_CONFIG.artistBio.length > 0) {
+      artistBioEl.innerHTML = '';
+      STUDIO_CONFIG.artistBio.forEach((paragraph) => {
+        const p = document.createElement('p');
+        p.textContent = paragraph;
+        artistBioEl.appendChild(p);
+      });
+    }
     if (founderEl) {
       founderEl.textContent =
         STUDIO_CONFIG.founderBio ||
         '[FOUNDER & PRACTICE NOTE PLACEHOLDER: Set STUDIO_CONFIG.founderBio in studio-core.js when ready.]';
     }
     if (locEl) {
-      locEl.textContent = STUDIO_CONFIG.address || STUDIO_CONFIG.locationLabel || 'Mumbai & Bengaluru, India';
+      locEl.textContent = STUDIO_CONFIG.address || STUDIO_CONFIG.locationLabel || 'Bengaluru, India';
+    }
+    if (trainingEl) {
+      trainingEl.textContent = STUDIO_CONFIG.artistTraining || 'Karnataka Chitrakala Parishath';
     }
     if (photoSlot) {
       if (STUDIO_CONFIG.studioPhoto) {

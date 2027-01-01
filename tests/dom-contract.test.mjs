@@ -112,7 +112,9 @@ test('About & Guarded Exhibitions: painting atelier framing, 2 painting practice
   assert.doesNotMatch(css, /\.studio-pillars\b/);
   assert.match(html, /id="studioPhotoSlot"/);
   assert.match(html, /id="studioFounderNote"/);
+  assert.match(html, /id="studioArtistBio"/);
   assert.match(html, /id="studioMetaLocation"/);
+  assert.match(html, /id="studioMetaTraining"/);
   assert.doesNotMatch(html, /id="studioMetaHours"|HOURS PLACEHOLDER/);
   assert.match(html, /id="studioExhibitionsList"/);
 

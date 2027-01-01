@@ -1176,6 +1176,21 @@ html[data-theme="alabaster"] .icon-sun { display: none; }
   margin: 20px 0 22px;
 }
 
+.studio-bio-stack {
+  margin: 20px 0 22px;
+  max-width: 52ch;
+  display: grid;
+  gap: 12px;
+}
+
+.studio-bio-stack p {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 300;
+  line-height: 1.68;
+  color: var(--fg-muted);
+}
+
 .studio-founder-note {
   margin: 0 0 22px;
   padding: 14px 16px;

@@ -104,7 +104,9 @@ test('STUDIO_CONFIG and ARTWORKS use the handpaintings schema without architectu
   assert.equal(serialized.includes('\u2014'), false, 'Found em dash in studio data');
 
   assert.equal(core.STUDIO_CONFIG.tagline, 'Original Handpaintings');
+  assert.equal(core.STUDIO_CONFIG.artistName, 'Surendra Kumar (Suri)');
   assert.equal(core.STUDIO_CONFIG.locationLabel, 'Bengaluru, India');
+  assert.equal(core.STUDIO_CONFIG.artistTraining, 'Karnataka Chitrakala Parishath');
   assert.equal(core.STUDIO_CONFIG.email, 'ingraa.studio@gmail.com');
   assert.equal(core.STUDIO_CONFIG.whatsapp, '+91 97394 51047');
   assert.equal(core.STUDIO_CONFIG.phone, '+91 96203 97711');
@@ -112,9 +114,15 @@ test('STUDIO_CONFIG and ARTWORKS use the handpaintings schema without architectu
   assert.equal(fs.existsSync(path.join(root, core.STUDIO_CONFIG.studioPhoto)), true);
   assert.equal(core.STUDIO_CONFIG.studioPhotoWidth, 540);
   assert.equal(core.STUDIO_CONFIG.studioPhotoHeight, 960);
-  assert.ok(typeof core.STUDIO_CONFIG.founderBio === 'string' && core.STUDIO_CONFIG.founderBio.includes('Freedom Park'));
-  assert.equal(core.STUDIO_CONFIG.exhibitions.length, 1);
+  assert.ok(Array.isArray(core.STUDIO_CONFIG.artistBio) && core.STUDIO_CONFIG.artistBio.length === 3);
+  const fullArtistBio = core.STUDIO_CONFIG.artistBio.join(' ');
+  assert.ok(fullArtistBio.includes('Surendra Kumar') && fullArtistBio.includes('Suri'));
+  assert.ok(fullArtistBio.includes('Karnataka Chitrakala Parishath') && fullArtistBio.includes('graphic design'));
+  assert.ok(fullArtistBio.includes('teaching'));
+  assert.ok(typeof core.STUDIO_CONFIG.founderBio === 'string' && core.STUDIO_CONFIG.founderBio.includes('beyond the canvas'));
+  assert.equal(core.STUDIO_CONFIG.exhibitions.length, 2);
   assert.equal(core.STUDIO_CONFIG.exhibitions[0].venue, 'Freedom Park, Bengaluru');
+  assert.equal(core.STUDIO_CONFIG.exhibitions[1].venue, 'Karnataka Chitrakala Parishath, Bengaluru');
 
   assert.ok(core.SKETCH_TO_WALL && typeof core.SKETCH_TO_WALL.title === 'string');
   assert.ok(core.SKETCH_TO_WALL.description.includes("Bengaluru's Freedom Park"));

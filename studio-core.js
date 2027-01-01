@@ -19,15 +19,22 @@
   const STUDIO_CONFIG = {
     name: 'INGRAA STUDIO',
     tagline: 'Original Handpaintings',
+    artistName: 'Surendra Kumar (Suri)',
     handle: '@ingraa_studio',
     instagramUrl: 'https://instagram.com/ingraa_studio',
     locationLabel: 'Bengaluru, India',
+    artistTraining: 'Karnataka Chitrakala Parishath',
     email: 'ingraa.studio@gmail.com',
     whatsapp: '+91 97394 51047',
     phone: '+91 96203 97711',
     address: null,
+    artistBio: [
+      'Surendra Kumar, fondly known as Suri, is an artist driven by a lifelong passion for creativity, expression, and artistic exploration. With a foundation in fine arts from Karnataka Chitrakala Parishath, he began his professional journey in graphic design before embracing his true calling as a full-time artist and independent creative professional.',
+      'His practice brings together traditional artistic sensibilities and contemporary creativity across expressive portraits, abstract compositions, public wall illustrations, and imaginative upcycled artworks built from everyday materials.',
+      "A regular participant at Karnataka Chitrakala Parishath's annual art exhibitions, Suri also brings years of experience teaching and guiding aspiring artists, grounded in the belief that art is a continuous journey of learning, experimentation, and self-expression."
+    ],
     founderBio:
-      "From intimate pencil strokes on paper to monumental civic walls: INGRAA STUDIO evolved by carrying high-contrast portrait discipline out of the sketchbook and onto public architecture, led by our public wall murals at Bengaluru's Freedom Park alongside original canvases and upcycled media.",
+      '"For Suri, art goes beyond the canvas. It is about seeing possibilities where others see the ordinary, transforming ideas into meaningful creations and expressing a vision that is uniquely his own."',
     studioPhoto: 'assets/studio-artist.webp',
     studioPhotoAlt: 'Surendra painting a portrait canvas at INGRAA STUDIO beside the Monochrome Buddha work',
     studioPhotoWidth: 540,
@@ -40,6 +47,12 @@
         title: 'From Sketch to Wall – Honouring the Freedom Fighters',
         venue: 'Freedom Park, Bengaluru',
         status: 'Public Mural'
+      },
+      {
+        year: 'Annual',
+        title: 'Annual Art Exhibitions',
+        venue: 'Karnataka Chitrakala Parishath, Bengaluru',
+        status: 'Exhibiting Artist'
       }
     ]
   };
