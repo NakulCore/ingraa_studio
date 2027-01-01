@@ -20,6 +20,7 @@
   let activeView = 'plates';
   let heroArtworkIndex = 0;
   let activeLightboxIndex = 0;
+  let lightboxItems = ARTWORKS;
   let activeScrollArtwork = ARTWORKS[0] || null;
   let cardAmbienceObserver = null;
   let toastTimer = null;
@@ -257,21 +258,21 @@
     }
   }
 
-  function syncStackUnderImage(underImg, index, delta = 1) {
-    if (!underImg || ARTWORKS.length < 2) return;
-    const nextArt = ARTWORKS[(index + delta + ARTWORKS.length) % ARTWORKS.length];
+  function syncStackUnderImage(underImg, index, delta = 1, list = ARTWORKS) {
+    if (!underImg || !Array.isArray(list) || list.length < 2) return;
+    const nextArt = list[(index + delta + list.length) % list.length];
     underImg.src = nextArt.image;
     underImg.width = nextArt.imageWidth;
     underImg.height = nextArt.imageHeight;
     // Warm the opposite adjacent frame too so both-ways swipes render immediately
-    const altArt = ARTWORKS[(index - delta + ARTWORKS.length) % ARTWORKS.length];
+    const altArt = list[(index - delta + list.length) % list.length];
     if (altArt && altArt.image !== nextArt.image && typeof Image !== 'undefined') {
       const pre = new Image();
       pre.src = altArt.image;
     }
   }
 
-  function attachTinderSwipe({ stage, activeImg, underImg, canSwipe, getPreviewIndex, onStep }) {
+  function attachTinderSwipe({ stage, activeImg, underImg, canSwipe, getPreviewIndex, getPreviewList, onStep }) {
     if (!stage || !activeImg) return;
     const prefersReduced = () =>
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -356,7 +357,8 @@
       const stepDelta = dx < 0 ? 1 : -1;
       if (underImg && getPreviewIndex && stepDelta !== previewDelta) {
         previewDelta = stepDelta;
-        const nextArt = ARTWORKS[(getPreviewIndex() + stepDelta + ARTWORKS.length) % ARTWORKS.length];
+        const previewList = (getPreviewList && getPreviewList()) || ARTWORKS;
+        const nextArt = previewList[(getPreviewIndex() + stepDelta + previewList.length) % previewList.length];
         if (nextArt) {
           underImg.src = nextArt.image;
           underImg.width = nextArt.imageWidth;
@@ -716,7 +718,9 @@
 
   // Lightbox Logic
   function syncLightboxSaveState() {
-    const art = ARTWORKS[activeLightboxIndex];
+    if (lightboxItems !== ARTWORKS) return;
+    const art = lightboxItems[activeLightboxIndex];
+    if (!art || !art.id) return;
     const isSaved = savedIds.includes(art.id);
     lbSaveBtn.classList.toggle('is-saved', isSaved);
     lbSaveBtn.setAttribute('aria-pressed', String(isSaved));
@@ -737,7 +741,7 @@
     if (!lightboxMedia || !lbDetailBtn) return;
     const zooming = !lightboxMedia.classList.contains('is-detail-zoom');
     if (zooming) {
-      const art = ARTWORKS[activeLightboxIndex] || {};
+      const art = lightboxItems[activeLightboxIndex] || {};
       if (lightboxImg) lightboxImg.style.transformOrigin = art.detailOrigin || '50% 50%';
       lightboxMedia.classList.add('is-detail-zoom');
       lbDetailBtn.classList.add('is-active');
@@ -749,50 +753,59 @@
   }
 
   function renderLightbox() {
-    const art = ARTWORKS[activeLightboxIndex];
+    const isArtworkMode = lightboxItems === ARTWORKS;
+    const art = lightboxItems[activeLightboxIndex];
+    if (!art) return;
     resetDetailZoom();
     applyAmbience(art);
     lightboxImg.src = art.image;
     lightboxImg.width = art.imageWidth;
     lightboxImg.height = art.imageHeight;
     lightboxImg.alt = art.alt;
-    syncStackUnderImage(lbUnderImg, activeLightboxIndex);
-    lbCode.textContent = art.placeholderPhoto ? `${art.code} · PREVIEW PHOTO` : art.code;
+    syncStackUnderImage(lbUnderImg, activeLightboxIndex, 1, lightboxItems);
+    lbCode.textContent = art.placeholderPhoto ? `${art.code} · PREVIEW PHOTO` : (art.code || art.tag || '');
     lbTitle.textContent = art.title;
-    lbCategory.textContent = art.categoryLabel;
-    lbNote.textContent = art.note;
-    lbMedium.textContent = art.medium;
-    lbDimensions.textContent = art.dimensions;
+    lbCategory.textContent = art.categoryLabel || '';
+    lbNote.textContent = art.note || '';
+    lbMedium.textContent = art.medium || '';
+    lbDimensions.textContent = art.dimensions || 'On Inquiry';
     if (lbFramed) lbFramed.textContent = art.framed || 'Unframed';
     if (lbAvailability) lbAvailability.textContent = art.availability || 'On Inquiry';
-    lbEdition.textContent = art.edition;
-    lbYear.textContent = art.year;
+    lbEdition.textContent = art.edition || 'Studio Series';
+    lbYear.textContent = art.year || 'Bengaluru';
+    lbSaveBtn.hidden = !isArtworkMode;
+    lbInquireBtn.textContent = isArtworkMode ? 'Inquire About This Painting' : 'Inquire About Commissions & Murals';
     syncLightboxSaveState();
   }
 
-  function openLightbox(index, triggerEl = null) {
+  function openLightbox(index, triggerEl = null, customList = null) {
     lastFocusedTrigger = triggerEl || document.activeElement;
-    activeLightboxIndex = (index + ARTWORKS.length) % ARTWORKS.length;
+    lightboxItems = Array.isArray(customList) && customList.length > 0 ? customList : ARTWORKS;
+    activeLightboxIndex = (index + lightboxItems.length) % lightboxItems.length;
     renderLightbox();
     lightboxModal.hidden = false;
     document.body.classList.add('modal-open');
     if (releaseFocusTrap) releaseFocusTrap();
     releaseFocusTrap = trapFocus(lightboxModal, closeLightbox);
-    if (window.history && window.history.replaceState) {
-      window.history.replaceState(null, '', `#art=${ARTWORKS[activeLightboxIndex].id}`);
+    if (lightboxItems === ARTWORKS && window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', `#art=${lightboxItems[activeLightboxIndex].id}`);
     }
   }
 
   function closeLightbox() {
+    const wasArtworkMode = lightboxItems === ARTWORKS;
     resetDetailZoom();
     lightboxModal.hidden = true;
+    lightboxItems = ARTWORKS;
+    lbSaveBtn.hidden = false;
+    lbInquireBtn.textContent = 'Inquire About This Painting';
     document.body.classList.remove('modal-open');
     applyAmbience(activeScrollArtwork || ARTWORKS[0]);
     if (releaseFocusTrap) {
       releaseFocusTrap();
       releaseFocusTrap = null;
     }
-    if (window.location.hash.startsWith('#art=') && window.history && window.history.replaceState) {
+    if (wasArtworkMode && window.location.hash.startsWith('#art=') && window.history && window.history.replaceState) {
       window.history.replaceState(null, '', '#collection');
     }
     if (lastFocusedTrigger && lastFocusedTrigger.isConnected && typeof lastFocusedTrigger.focus === 'function') {
@@ -816,10 +829,10 @@
   });
 
   function stepLightbox(delta) {
-    activeLightboxIndex = (activeLightboxIndex + delta + ARTWORKS.length) % ARTWORKS.length;
+    activeLightboxIndex = (activeLightboxIndex + delta + lightboxItems.length) % lightboxItems.length;
     renderLightbox();
-    if (window.history && window.history.replaceState) {
-      window.history.replaceState(null, '', `#art=${ARTWORKS[activeLightboxIndex].id}`);
+    if (lightboxItems === ARTWORKS && window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', `#art=${lightboxItems[activeLightboxIndex].id}`);
     }
   }
 
@@ -834,6 +847,7 @@
       underImg: lbUnderImg,
       canSwipe: () => !lightboxMedia.classList.contains('is-detail-zoom'),
       getPreviewIndex: () => activeLightboxIndex,
+      getPreviewList: () => lightboxItems,
       onStep: (delta) => stepLightbox(delta)
     });
   }
@@ -851,13 +865,20 @@
   }
 
   lbSaveBtn.addEventListener('click', () => {
-    toggleSave(ARTWORKS[activeLightboxIndex].id);
+    if (lightboxItems === ARTWORKS && ARTWORKS[activeLightboxIndex]) {
+      toggleSave(ARTWORKS[activeLightboxIndex].id);
+    }
   });
 
   lbInquireBtn.addEventListener('click', () => {
-    const art = ARTWORKS[activeLightboxIndex];
+    const isArtworkMode = lightboxItems === ARTWORKS;
+    const item = lightboxItems[activeLightboxIndex];
     closeLightbox();
-    openInquiry('Buy Original', `${art.code} · ${art.title}`);
+    if (isArtworkMode) {
+      openInquiry('Buy Original', `${item.code} · ${item.title}`);
+    } else {
+      openInquiry('Custom Commission', `${item.title} (Freedom Park)`);
+    }
   });
 
   // ==================== ABOUT & STUDIO PROFILE ====================
@@ -936,6 +957,7 @@
 
     const sketches = Array.isArray(SKETCH_TO_WALL.sketches) ? SKETCH_TO_WALL.sketches : [];
     const murals = Array.isArray(SKETCH_TO_WALL.murals) ? SKETCH_TO_WALL.murals : [];
+    const allEvolutionItems = [...sketches, ...murals];
     const satyagraha = murals[0];
     const purnaSwaraj = murals[1];
     const ahimsa = murals[2];
@@ -943,15 +965,18 @@
 
     const renderCard = (item, variantClass = '') => {
       if (!item) return '';
+      const evoIdx = allEvolutionItems.indexOf(item);
       return `
         <figure class="evolution-card ${variantClass}">
-          <div class="evolution-card-frame">
-            <img src="${item.image}" width="${item.imageWidth}" height="${item.imageHeight}" loading="lazy" decoding="async" alt="${item.alt || item.title}" />
-          </div>
-          <figcaption class="evolution-card-cap">
-            <span class="mono-micro">${item.tag || ''}</span>
-            <strong>${item.title || ''}</strong>
-          </figcaption>
+          <button type="button" class="evolution-card-trigger" data-open-evolution="${evoIdx}" aria-label="View ${item.title} full size">
+            <span class="evolution-card-frame">
+              <img src="${item.image}" width="${item.imageWidth}" height="${item.imageHeight}" loading="lazy" decoding="async" alt="${item.alt || item.title}" />
+            </span>
+            <span class="evolution-card-cap">
+              <span class="mono-micro">${item.tag || ''}</span>
+              <strong>${item.title || ''}</strong>
+            </span>
+          </button>
         </figure>
       `;
     };
@@ -996,6 +1021,15 @@
         </div>
       </article>
     `;
+
+    showcase.querySelectorAll('[data-open-evolution]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const idx = Number(btn.dataset.openEvolution);
+        if (Number.isInteger(idx)) {
+          openLightbox(idx, e.currentTarget, allEvolutionItems);
+        }
+      });
+    });
   }
 
   function getDonateIcon(id) {

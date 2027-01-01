@@ -254,7 +254,7 @@ test('Review fixes: Saved-modal focus lock, Alabaster AA contrast, visible previ
   assert.doesNotMatch(html, /PREVIEW SLOT 01/);
   assert.doesNotMatch(html, /art-hero\.jpg/);
   assert.doesNotMatch(html, /Quiet Study|Quiet Fracture/i);
-  assert.match(js, /lbCode\.textContent\s*=\s*art\.placeholderPhoto\s*\?\s*`\$\{art\.code\}[^`]*PREVIEW PHOTO`\s*:\s*art\.code/);
+  assert.match(js, /lbCode\.textContent\s*=\s*art\.placeholderPhoto\s*\?\s*`\$\{art\.code\}[^`]*PREVIEW PHOTO`/);
   assert.doesNotMatch(js, /class="art-card-sub"|class="card-availability"|const codeMeta\b/);
 
   // 4. Mobile 320px wrap & sticky mobile Lightbox close + compact centered media + info padding
@@ -335,7 +335,7 @@ test('Mobile Bidirectional Tinder Swipe Physics: under-card stack, left/right fl
   assert.match(js, /dx\s*<\s*0\s*\?\s*1\s*:\s*-1/);
 });
 
-test('Artist Evolution: Sketch to Wall Freedom Park section renders separate balanced stage cards', () => {
+test('Artist Evolution: Sketch to Wall Freedom Park section renders separate balanced stage cards with Lightbox zoom', () => {
   const html = readRepoFile('index.html');
   const css = readRepoFile('styles.css');
   const js = readRepoFile('script.js');
@@ -343,6 +343,18 @@ test('Artist Evolution: Sketch to Wall Freedom Park section renders separate bal
   assert.match(html, /id="sketchToWallShowcase"/);
   assert.match(css, /\.evolution-section\s*\{/);
   assert.match(css, /\.evolution-stage-card\s*\{/);
+  assert.match(css, /\.evolution-card-trigger\s*\{/);
   assert.match(css, /\.evolution-card-frame img\s*\{[^}]*object-fit:\s*cover/);
   assert.match(js, /function renderStudioEvolution\(/);
+  assert.match(js, /data-open-evolution/);
+  assert.match(js, /lightboxItems/);
+
+  // SEO description, WhatsApp/social preview meta tags, and 2027 copyright year
+  assert.doesNotMatch(html, /cotton paper/i);
+  assert.doesNotMatch(html, /2026 INGRAA STUDIO/);
+  assert.match(html, /2027 INGRAA STUDIO/);
+  assert.match(html, /property="og:title"/);
+  assert.match(html, /property="og:description"/);
+  assert.match(html, /property="og:image"/);
+  assert.match(html, /name="twitter:card"/);
 });
