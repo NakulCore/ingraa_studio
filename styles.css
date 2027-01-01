@@ -2486,17 +2486,16 @@ html[data-theme="alabaster"] .icon-sun { display: none; }
   }
 
   .hero {
-    padding: 64px 0 24px;
+    padding: 78px 0 32px;
   }
 
   .hero-grid {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 24px;
   }
 
   .hero-visual {
-    order: -1;
     width: 100%;
   }
 

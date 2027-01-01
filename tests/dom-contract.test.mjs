@@ -308,8 +308,9 @@ test('Hero Picture Scroller & Aligned Gallery Grid: prev/next hero scrolling and
   assert.match(css, /\.view-plates\s+\.art-img-box\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*5/);
   assert.match(css, /\.view-plates\s+\.art-img-box img\s*\{[^}]*object-fit:\s*contain/);
 
-  // Mobile layout alignment & performance: minmax(0, 1fr) hero column, 2-col compact mobile gallery
+  // Mobile layout alignment & performance: minmax(0, 1fr) hero column, 2-col compact mobile gallery, copy above visual
   assert.match(css, /@media\s*\(max-width:\s*1080px\)\s*\{[\s\S]*?\.hero-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.doesNotMatch(css, /\.hero-visual\s*\{[^}]*order:\s*-1/);
   assert.match(css, /@media\s*\(max-width:\s*640px\)\s*\{[\s\S]*?\.gallery-stage\.view-plates\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(css, /@media\s*\(max-width:\s*359px\)\s*\{[\s\S]*?\.gallery-stage\.view-plates\s*\{[^}]*grid-template-columns:\s*1fr/);
 });
