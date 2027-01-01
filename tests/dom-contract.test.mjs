@@ -120,10 +120,8 @@ test('About & Guarded Exhibitions: painting atelier framing, 2 painting practice
   assert.doesNotMatch(html, /Quiet Concrete \/ Group Salon|Kala Ghoda Design Preview/);
   assert.match(js, /EXHIBITIONS &amp; SHOWS: UPCOMING|EXHIBITIONS & SHOWS: UPCOMING/);
 
-  assert.match(html, /class="disciplines-grid\b/);
-  assert.equal((html.match(/class="discipline-card/g) || []).length, 2);
-  assert.match(html, /Original Handpaintings/);
-  assert.match(html, /Custom Commissions/);
+  assert.doesNotMatch(html, /class="disciplines-grid\b|class="discipline-card\b/);
+  assert.doesNotMatch(css, /\.disciplines-grid\b|\.discipline-card\b/);
   assert.doesNotMatch(html, /Spatial Architecture/);
 
   assert.match(html, /class="process-list\b/);
