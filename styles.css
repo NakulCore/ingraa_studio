@@ -637,6 +637,8 @@ html[data-theme="alabaster"] .icon-sun { display: none; }
   transform-origin: 50% 62%;
   will-change: transform, opacity;
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.62);
+  pointer-events: none;
+  -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -1879,6 +1881,7 @@ html[data-theme="alabaster"] .icon-sun { display: none; }
 
 .lightbox-media.is-detail-zoom img.swipe-active-img {
   transform: scale(1.85);
+  pointer-events: auto;
   cursor: zoom-out;
 }
 

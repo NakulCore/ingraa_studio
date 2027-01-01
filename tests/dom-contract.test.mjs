@@ -304,7 +304,7 @@ test('Hero Picture Scroller & Aligned Gallery Grid: prev/next hero scrolling and
   assert.match(css, /@media\s*\(max-width:\s*359px\)\s*\{[\s\S]*?\.gallery-stage\.view-plates\s*\{[^}]*grid-template-columns:\s*1fr/);
 });
 
-test('Mobile Right-Only Tinder Swipe Physics: under-card stack and directional drag guard', () => {
+test('Mobile Bidirectional Tinder Swipe Physics: under-card stack, left/right fly-out, and touch-safe images', () => {
   const html = readRepoFile('index.html');
   const css = readRepoFile('styles.css');
   const js = readRepoFile('script.js');
@@ -314,14 +314,15 @@ test('Mobile Right-Only Tinder Swipe Physics: under-card stack and directional d
   assert.match(html, /id="heroSlideCounter">01 \/ 22</);
 
   assert.match(css, /\.swipe-under-img\s*\{/);
-  assert.match(css, /\.swipe-active-img\s*\{/);
+  assert.match(css, /\.swipe-active-img\s*\{[^}]*pointer-events:\s*none/);
+  assert.match(css, /\.swipe-active-img\s*\{[^}]*-webkit-touch-callout:\s*none/);
 
-  assert.match(js, /function attachRightTinderSwipe\(/);
+  assert.match(js, /function attachTinderSwipe\(/);
   assert.match(js, /is-swiping/);
   assert.match(js, /is-flying-out/);
   assert.match(js, /touchmove/);
-  // Must NOT trigger card advance on negative (left) dx swipe
-  assert.doesNotMatch(js, /Math\.abs\(dx\)\s*>=\s*4[08][\s\S]*?(setHeroArtwork|stepLightbox)\(/);
+  assert.match(js, /onStep:\s*\(delta\)/);
+  assert.match(js, /dx\s*<\s*0\s*\?\s*1\s*:\s*-1/);
 });
 
 test('Artist Evolution: Sketch to Wall Freedom Park section renders separate balanced stage cards', () => {

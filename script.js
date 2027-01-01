@@ -256,15 +256,21 @@
     }
   }
 
-  function syncStackUnderImage(underImg, index) {
+  function syncStackUnderImage(underImg, index, delta = 1) {
     if (!underImg || ARTWORKS.length < 2) return;
-    const nextArt = ARTWORKS[(index + 1) % ARTWORKS.length];
+    const nextArt = ARTWORKS[(index + delta + ARTWORKS.length) % ARTWORKS.length];
     underImg.src = nextArt.image;
     underImg.width = nextArt.imageWidth;
     underImg.height = nextArt.imageHeight;
+    // Warm the opposite adjacent frame too so both-ways swipes render immediately
+    const altArt = ARTWORKS[(index - delta + ARTWORKS.length) % ARTWORKS.length];
+    if (altArt && altArt.image !== nextArt.image && typeof Image !== 'undefined') {
+      const pre = new Image();
+      pre.src = altArt.image;
+    }
   }
 
-  function attachRightTinderSwipe({ stage, activeImg, underImg, canSwipe, onAdvance }) {
+  function attachTinderSwipe({ stage, activeImg, underImg, canSwipe, getPreviewIndex, onStep }) {
     if (!stage || !activeImg) return;
     const prefersReduced = () =>
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -275,6 +281,7 @@
     let dx = 0;
     let dy = 0;
     let direction = null;
+    let previewDelta = 0;
     let isAnimating = false;
     let flyTimer = null;
 
@@ -282,6 +289,7 @@
       clearTimeout(flyTimer);
       flyTimer = null;
       isAnimating = false;
+      previewDelta = 0;
       stage.classList.add('is-swiping');
       stage.classList.remove('is-flying-out');
       activeImg.style.transform = '';
@@ -294,26 +302,28 @@
       stage.classList.remove('is-swiping');
     }
 
-    function commitFlyOut() {
+    function commitFlyOut(stepDelta) {
       if (!isAnimating) return;
-      onAdvance();
+      onStep(stepDelta);
       resetImmediate();
     }
 
     stage.addEventListener('touchstart', (e) => {
       if (e.touches.length !== 1) return;
+      if (e.target && e.target.closest && e.target.closest('button')) return;
       if (canSwipe && !canSwipe()) {
         direction = 'blocked';
         return;
       }
       if (isAnimating) {
-        commitFlyOut();
+        commitFlyOut(dx < 0 ? 1 : -1);
       }
       startX = e.touches[0].clientX;
       startY = e.touches[0].clientY;
       startTime = performance.now();
       dx = 0;
       dy = 0;
+      previewDelta = 0;
       direction = null;
     }, { passive: true });
 
@@ -324,35 +334,41 @@
 
       if (!direction) {
         if (Math.hypot(rawDx, rawDy) < 6) return;
-        if (Math.abs(rawDy) > Math.abs(rawDx) * 1.15) {
+        if (Math.abs(rawDy) >= 12 && Math.abs(rawDy) > Math.abs(rawDx) * 1.4) {
           direction = 'vertical';
           return;
         }
-        direction = 'horizontal';
-        stage.classList.add('is-swiping');
+        if (Math.abs(rawDx) >= 6 && Math.abs(rawDx) >= Math.abs(rawDy) * 0.75) {
+          direction = 'horizontal';
+          stage.classList.add('is-swiping');
+        } else {
+          return;
+        }
       }
 
       dx = rawDx;
       dy = rawDy;
+      if (dx === 0) return;
 
-      if (dx <= 0) {
-        // Only right-side swipe is permitted; gently lock on left pull
-        const dampX = Math.max(-10, dx * 0.06);
-        activeImg.style.transform = `translate3d(${dampX.toFixed(1)}px, 0, 0)`;
-        activeImg.style.opacity = '1';
-        if (underImg) {
-          underImg.style.transform = 'translate3d(0, 10px, 0) scale(0.91)';
-          underImg.style.opacity = '0';
+      if (e.cancelable) e.preventDefault();
+
+      const stepDelta = dx < 0 ? 1 : -1;
+      if (underImg && getPreviewIndex && stepDelta !== previewDelta) {
+        previewDelta = stepDelta;
+        const nextArt = ARTWORKS[(getPreviewIndex() + stepDelta + ARTWORKS.length) % ARTWORKS.length];
+        if (nextArt) {
+          underImg.src = nextArt.image;
+          underImg.width = nextArt.imageWidth;
+          underImg.height = nextArt.imageHeight;
         }
-        return;
       }
 
-      e.preventDefault();
       const stageW = stage.clientWidth || 320;
-      const progress = Math.min(1, dx / Math.max(stageW * 0.42, 110));
+      const absDx = Math.abs(dx);
+      const progress = Math.min(1, absDx / Math.max(stageW * 0.38, 105));
       const reduced = prefersReduced();
-      const tilt = reduced ? 0 : Math.min(15, dx * 0.055);
-      const dropY = reduced ? 0 : Math.min(20, dy * 0.14);
+      const tilt = reduced ? 0 : Math.max(-15, Math.min(15, dx * 0.055));
+      const dropY = reduced ? 0 : Math.max(-16, Math.min(20, dy * 0.14));
 
       activeImg.style.transform = `translate3d(${dx.toFixed(1)}px, ${dropY.toFixed(1)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
       activeImg.style.opacity = '1';
@@ -375,11 +391,12 @@
 
       const stageW = stage.clientWidth || 320;
       const elapsed = Math.max(16, performance.now() - startTime);
-      const vx = dx / elapsed;
-      const threshold = Math.min(68, stageW * 0.22);
-      const shouldAdvance = !cancelled && dx > 0 && (dx >= threshold || (dx >= 28 && vx >= 0.35));
+      const absDx = Math.abs(dx);
+      const vx = absDx / elapsed;
+      const threshold = Math.min(54, stageW * 0.18);
+      const shouldCommit = !cancelled && absDx > 0 && (absDx >= threshold || (absDx >= 22 && vx >= 0.25));
 
-      if (!shouldAdvance) {
+      if (!shouldCommit) {
         activeImg.style.transform = '';
         activeImg.style.opacity = '';
         if (underImg) {
@@ -389,10 +406,12 @@
         return;
       }
 
+      const stepDelta = dx < 0 ? 1 : -1;
+      const sign = dx < 0 ? -1 : 1;
       isAnimating = true;
       stage.classList.add('is-flying-out');
-      const exitX = Math.max(stageW * 1.15, 360);
-      const exitTilt = prefersReduced() ? 0 : 16;
+      const exitX = sign * Math.max(stageW * 1.15, 360);
+      const exitTilt = prefersReduced() ? 0 : sign * 16;
       activeImg.style.transform = `translate3d(${exitX.toFixed(0)}px, -16px, 0) rotate(${exitTilt}deg)`;
       activeImg.style.opacity = '0';
 
@@ -401,7 +420,7 @@
         underImg.style.opacity = '1';
       }
 
-      flyTimer = setTimeout(commitFlyOut, 230);
+      flyTimer = setTimeout(() => commitFlyOut(stepDelta), 220);
     }
 
     stage.addEventListener('touchend', () => finishTouch(false), { passive: true });
@@ -418,7 +437,7 @@
       heroImg.height = art.imageHeight;
       heroImg.alt = art.alt;
     }
-    syncStackUnderImage(heroUnderImg, heroArtworkIndex);
+    syncStackUnderImage(heroUnderImg, heroArtworkIndex, 1);
     if (heroPlateMeta) {
       heroPlateMeta.textContent = `FEATURED · ${art.code}`;
     }
@@ -446,11 +465,12 @@
   }
   if (heroMediaStage) {
     let heroWheelLock = false;
-    attachRightTinderSwipe({
+    attachTinderSwipe({
       stage: heroMediaStage,
       activeImg: heroImg,
       underImg: heroUnderImg,
-      onAdvance: () => setHeroArtwork(heroArtworkIndex + 1)
+      getPreviewIndex: () => heroArtworkIndex,
+      onStep: (delta) => setHeroArtwork(heroArtworkIndex + delta)
     });
     heroMediaStage.addEventListener('wheel', (e) => {
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) >= 18) {
@@ -813,14 +833,15 @@
   lbPrevBtn.addEventListener('click', () => stepLightbox(-1));
   lbNextBtn.addEventListener('click', () => stepLightbox(1));
 
-  // Right-only Tinder card swipe inside Lightbox media
+  // Bidirectional Tinder card swipe inside Lightbox media
   if (lightboxMedia) {
-    attachRightTinderSwipe({
+    attachTinderSwipe({
       stage: lightboxMedia,
       activeImg: lightboxImg,
       underImg: lbUnderImg,
       canSwipe: () => !lightboxMedia.classList.contains('is-detail-zoom'),
-      onAdvance: () => stepLightbox(1)
+      getPreviewIndex: () => activeLightboxIndex,
+      onStep: (delta) => stepLightbox(delta)
     });
   }
 
