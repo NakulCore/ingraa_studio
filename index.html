@@ -86,7 +86,7 @@
 
           <div class="hero-foot-stats reveal" style="--delay: 220ms;">
             <div class="hero-stat">
-              <span class="stat-num" id="heroWorksCount">13</span>
+              <span class="stat-num" id="heroWorksCount">22</span>
               <span class="stat-label">Artworks</span>
             </div>
             <div class="stat-divider" aria-hidden="true"></div>
@@ -100,7 +100,8 @@
         <div class="hero-visual reveal" style="--delay: 140ms;">
           <figure class="hero-glass-frame" aria-label="Featured artworks switcher">
             <div class="hero-img-wrap" id="heroMediaStage">
-              <img id="heroImg" src="assets/art-traditional-warrior.webp" width="743" height="960" fetchpriority="high" decoding="async" alt="Traditional Warrior (Palyagara) full-length handpainting on golden ochre canvas by INGRAA STUDIO" loading="eager" />
+              <img id="heroUnderImg" class="swipe-under-img" src="assets/art-bengal-tiger.webp" width="686" height="960" decoding="async" alt="" aria-hidden="true" />
+              <img id="heroImg" class="swipe-active-img" src="assets/art-traditional-warrior.webp" width="743" height="960" fetchpriority="high" decoding="async" alt="Traditional Warrior (Palyagara) full-length handpainting on golden ochre canvas by INGRAA STUDIO" loading="eager" />
               <button type="button" class="hero-nav hero-prev icon-glass-btn" id="heroPrevBtn" aria-label="Previous featured artwork">&#8592;</button>
               <button type="button" class="hero-nav hero-next icon-glass-btn" id="heroNextBtn" aria-label="Next featured artwork">&#8594;</button>
             </div>
@@ -108,7 +109,7 @@
               <div class="hero-plate-copy">
                 <div class="hero-plate-kicker">
                   <span class="mono-micro" id="heroPlateMeta">FEATURED · IG-001</span>
-                  <span class="mono-micro hero-slide-counter" id="heroSlideCounter">01 / 13</span>
+                  <span class="mono-micro hero-slide-counter" id="heroSlideCounter">01 / 22</span>
                 </div>
                 <strong id="heroPlateTitle">Traditional Warrior (Palyagara)</strong>
               </div>
@@ -144,7 +145,7 @@
 
         <div class="account-counters">
           <div class="ac-item">
-            <strong id="worksCount">13</strong>
+            <strong id="worksCount">22</strong>
             <span>Works</span>
           </div>
           <div class="ac-item">
@@ -461,7 +462,8 @@
       </button>
 
       <div class="lightbox-media" id="lightboxMedia">
-        <img id="lightboxImg" src="assets/art-traditional-warrior.webp" width="743" height="960" decoding="async" alt="Traditional Warrior (Palyagara) artwork view" />
+        <img id="lbUnderImg" class="swipe-under-img" src="assets/art-bengal-tiger.webp" width="686" height="960" decoding="async" alt="" aria-hidden="true" />
+        <img id="lightboxImg" class="swipe-active-img" src="assets/art-traditional-warrior.webp" width="743" height="960" decoding="async" alt="Traditional Warrior (Palyagara) artwork view" />
         <button type="button" class="lb-nav lb-prev icon-glass-btn" id="lbPrevBtn" aria-label="Previous artwork">&#8592;</button>
         <button type="button" class="lb-nav lb-next icon-glass-btn" id="lbNextBtn" aria-label="Next artwork">&#8594;</button>
       </div>

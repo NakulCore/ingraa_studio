@@ -33,6 +33,7 @@
 
   const heroMediaStage = document.getElementById('heroMediaStage');
   const heroImg = document.getElementById('heroImg');
+  const heroUnderImg = document.getElementById('heroUnderImg');
   const heroPlateMeta = document.getElementById('heroPlateMeta');
   const heroSlideCounter = document.getElementById('heroSlideCounter');
   const heroPlateTitle = document.getElementById('heroPlateTitle');
@@ -54,6 +55,7 @@
   const lightboxMedia = document.getElementById('lightboxMedia');
   const closeLightboxBtn = document.getElementById('closeLightboxBtn');
   const lightboxImg = document.getElementById('lightboxImg');
+  const lbUnderImg = document.getElementById('lbUnderImg');
   const lbCode = document.getElementById('lbCode');
   const lbTitle = document.getElementById('lightboxTitle');
   const lbCategory = document.getElementById('lbCategory');
@@ -253,6 +255,158 @@
     }
   }
 
+  function syncStackUnderImage(underImg, index) {
+    if (!underImg || ARTWORKS.length < 2) return;
+    const nextArt = ARTWORKS[(index + 1) % ARTWORKS.length];
+    underImg.src = nextArt.image;
+    underImg.width = nextArt.imageWidth;
+    underImg.height = nextArt.imageHeight;
+  }
+
+  function attachRightTinderSwipe({ stage, activeImg, underImg, canSwipe, onAdvance }) {
+    if (!stage || !activeImg) return;
+    const prefersReduced = () =>
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let startX = 0;
+    let startY = 0;
+    let startTime = 0;
+    let dx = 0;
+    let dy = 0;
+    let direction = null;
+    let isAnimating = false;
+    let flyTimer = null;
+
+    function resetImmediate() {
+      clearTimeout(flyTimer);
+      flyTimer = null;
+      isAnimating = false;
+      stage.classList.add('is-swiping');
+      stage.classList.remove('is-flying-out');
+      activeImg.style.transform = '';
+      activeImg.style.opacity = '';
+      if (underImg) {
+        underImg.style.transform = '';
+        underImg.style.opacity = '';
+      }
+      void stage.offsetWidth;
+      stage.classList.remove('is-swiping');
+    }
+
+    function commitFlyOut() {
+      if (!isAnimating) return;
+      onAdvance();
+      resetImmediate();
+    }
+
+    stage.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      if (canSwipe && !canSwipe()) {
+        direction = 'blocked';
+        return;
+      }
+      if (isAnimating) {
+        commitFlyOut();
+      }
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      startTime = performance.now();
+      dx = 0;
+      dy = 0;
+      direction = null;
+    }, { passive: true });
+
+    stage.addEventListener('touchmove', (e) => {
+      if (e.touches.length !== 1 || direction === 'blocked' || direction === 'vertical') return;
+      const rawDx = e.touches[0].clientX - startX;
+      const rawDy = e.touches[0].clientY - startY;
+
+      if (!direction) {
+        if (Math.hypot(rawDx, rawDy) < 6) return;
+        if (Math.abs(rawDy) > Math.abs(rawDx) * 1.15) {
+          direction = 'vertical';
+          return;
+        }
+        direction = 'horizontal';
+        stage.classList.add('is-swiping');
+      }
+
+      dx = rawDx;
+      dy = rawDy;
+
+      if (dx <= 0) {
+        // Only right-side swipe is permitted; gently lock on left pull
+        const dampX = Math.max(-10, dx * 0.06);
+        activeImg.style.transform = `translate3d(${dampX.toFixed(1)}px, 0, 0)`;
+        activeImg.style.opacity = '1';
+        if (underImg) {
+          underImg.style.transform = 'translate3d(0, 10px, 0) scale(0.91)';
+          underImg.style.opacity = '0';
+        }
+        return;
+      }
+
+      e.preventDefault();
+      const stageW = stage.clientWidth || 320;
+      const progress = Math.min(1, dx / Math.max(stageW * 0.42, 110));
+      const reduced = prefersReduced();
+      const tilt = reduced ? 0 : Math.min(15, dx * 0.055);
+      const dropY = reduced ? 0 : Math.min(20, dy * 0.14);
+
+      activeImg.style.transform = `translate3d(${dx.toFixed(1)}px, ${dropY.toFixed(1)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
+      activeImg.style.opacity = '1';
+
+      if (underImg) {
+        const scale = 0.91 + progress * 0.09;
+        const liftY = (1 - progress) * 10;
+        underImg.style.transform = `translate3d(0, ${liftY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+        underImg.style.opacity = (0.45 + progress * 0.55).toFixed(3);
+      }
+    }, { passive: false });
+
+    function finishTouch(cancelled) {
+      if (direction !== 'horizontal') {
+        direction = null;
+        return;
+      }
+      direction = null;
+      stage.classList.remove('is-swiping');
+
+      const stageW = stage.clientWidth || 320;
+      const elapsed = Math.max(16, performance.now() - startTime);
+      const vx = dx / elapsed;
+      const threshold = Math.min(68, stageW * 0.22);
+      const shouldAdvance = !cancelled && dx > 0 && (dx >= threshold || (dx >= 28 && vx >= 0.35));
+
+      if (!shouldAdvance) {
+        activeImg.style.transform = '';
+        activeImg.style.opacity = '';
+        if (underImg) {
+          underImg.style.transform = '';
+          underImg.style.opacity = '';
+        }
+        return;
+      }
+
+      isAnimating = true;
+      stage.classList.add('is-flying-out');
+      const exitX = Math.max(stageW * 1.15, 360);
+      const exitTilt = prefersReduced() ? 0 : 16;
+      activeImg.style.transform = `translate3d(${exitX.toFixed(0)}px, -16px, 0) rotate(${exitTilt}deg)`;
+      activeImg.style.opacity = '0';
+
+      if (underImg) {
+        underImg.style.transform = 'translate3d(0, 0, 0) scale(1)';
+        underImg.style.opacity = '1';
+      }
+
+      flyTimer = setTimeout(commitFlyOut, 230);
+    }
+
+    stage.addEventListener('touchend', () => finishTouch(false), { passive: true });
+    stage.addEventListener('touchcancel', () => finishTouch(true), { passive: true });
+  }
+
   function setHeroArtwork(index) {
     if (ARTWORKS.length === 0) return;
     heroArtworkIndex = (index + ARTWORKS.length) % ARTWORKS.length;
@@ -263,6 +417,7 @@
       heroImg.height = art.imageHeight;
       heroImg.alt = art.alt;
     }
+    syncStackUnderImage(heroUnderImg, heroArtworkIndex);
     if (heroPlateMeta) {
       heroPlateMeta.textContent = `FEATURED · ${art.code}`;
     }
@@ -289,24 +444,13 @@
     heroNextBtn.addEventListener('click', () => setHeroArtwork(heroArtworkIndex + 1));
   }
   if (heroMediaStage) {
-    let heroTouchX = 0;
-    let heroTouchY = 0;
     let heroWheelLock = false;
-
-    heroMediaStage.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 1) {
-        heroTouchX = e.touches[0].clientX;
-        heroTouchY = e.touches[0].clientY;
-      }
-    }, { passive: true });
-    heroMediaStage.addEventListener('touchend', (e) => {
-      if (e.changedTouches.length !== 1) return;
-      const dx = e.changedTouches[0].clientX - heroTouchX;
-      const dy = e.changedTouches[0].clientY - heroTouchY;
-      if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-        setHeroArtwork(heroArtworkIndex + (dx < 0 ? 1 : -1));
-      }
-    }, { passive: true });
+    attachRightTinderSwipe({
+      stage: heroMediaStage,
+      activeImg: heroImg,
+      underImg: heroUnderImg,
+      onAdvance: () => setHeroArtwork(heroArtworkIndex + 1)
+    });
     heroMediaStage.addEventListener('wheel', (e) => {
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) >= 18) {
         e.preventDefault();
@@ -598,6 +742,7 @@
     lightboxImg.width = art.imageWidth;
     lightboxImg.height = art.imageHeight;
     lightboxImg.alt = art.alt;
+    syncStackUnderImage(lbUnderImg, activeLightboxIndex);
     lbCode.textContent = art.placeholderPhoto ? `${art.code} · PREVIEW PHOTO` : art.code;
     lbTitle.textContent = art.title;
     lbCategory.textContent = art.categoryLabel;
@@ -667,24 +812,15 @@
   lbPrevBtn.addEventListener('click', () => stepLightbox(-1));
   lbNextBtn.addEventListener('click', () => stepLightbox(1));
 
-  // Touch swipe inside Lightbox media
+  // Right-only Tinder card swipe inside Lightbox media
   if (lightboxMedia) {
-    let touchStartX = 0;
-    let touchStartY = 0;
-    lightboxMedia.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 1) {
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-      }
-    }, { passive: true });
-    lightboxMedia.addEventListener('touchend', (e) => {
-      if (e.changedTouches.length !== 1) return;
-      const dx = e.changedTouches[0].clientX - touchStartX;
-      const dy = e.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.25) {
-        stepLightbox(dx < 0 ? 1 : -1);
-      }
-    }, { passive: true });
+    attachRightTinderSwipe({
+      stage: lightboxMedia,
+      activeImg: lightboxImg,
+      underImg: lbUnderImg,
+      canSwipe: () => !lightboxMedia.classList.contains('is-detail-zoom'),
+      onAdvance: () => stepLightbox(1)
+    });
   }
 
   if (lbDetailBtn) {
