@@ -341,6 +341,12 @@ test('Artist Evolution: Sketch to Wall Freedom Park section renders separate bal
   const js = readRepoFile('script.js');
 
   assert.match(html, /id="sketchToWallShowcase"/);
+  const idxCollection = html.indexOf('id="collection"');
+  const idxEvolution = html.indexOf('id="sketchToWallShowcase"');
+  const idxStudio = html.indexOf('id="studio"');
+  const idxDonate = html.indexOf('id="donate"');
+  const idxContact = html.indexOf('id="contact"');
+  assert.ok(idxCollection < idxEvolution && idxEvolution < idxStudio && idxStudio < idxDonate && idxDonate < idxContact, 'Expected section order: collection -> sketchToWallShowcase -> studio -> donate -> contact');
   assert.match(css, /\.evolution-section\s*\{/);
   assert.match(css, /\.evolution-stage-card\s*\{/);
   assert.match(css, /\.evolution-card-trigger\s*\{/);

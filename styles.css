@@ -1312,7 +1312,7 @@ html[data-theme="alabaster"] .icon-sun { display: none; }
 
 /* Artist Evolution: From Sketch to Wall (Separate Balanced Stage Cards) */
 .evolution-section {
-  margin: 10px 0 24px;
+  padding: 48px 0 72px;
 }
 
 .evolution-head {
