@@ -108,7 +108,10 @@ test('STUDIO_CONFIG and ARTWORKS use the handpaintings schema without architectu
   assert.equal(core.STUDIO_CONFIG.email, 'ingraa.studio@gmail.com');
   assert.equal(core.STUDIO_CONFIG.whatsapp, '+91 97394 51047');
   assert.equal(core.STUDIO_CONFIG.phone, '+91 96203 97711');
-  assert.equal(core.STUDIO_CONFIG.studioPhoto, null);
+  assert.equal(core.STUDIO_CONFIG.studioPhoto, 'assets/studio-artist.webp');
+  assert.equal(fs.existsSync(path.join(root, core.STUDIO_CONFIG.studioPhoto)), true);
+  assert.equal(core.STUDIO_CONFIG.studioPhotoWidth, 540);
+  assert.equal(core.STUDIO_CONFIG.studioPhotoHeight, 960);
   assert.ok(typeof core.STUDIO_CONFIG.founderBio === 'string' && core.STUDIO_CONFIG.founderBio.includes('Freedom Park'));
   assert.equal(core.STUDIO_CONFIG.exhibitions.length, 1);
   assert.equal(core.STUDIO_CONFIG.exhibitions[0].venue, 'Freedom Park, Bengaluru');

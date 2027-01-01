@@ -28,10 +28,10 @@
     address: null,
     founderBio:
       "From intimate pencil strokes on paper to monumental civic walls: INGRAA STUDIO evolved by carrying high-contrast portrait discipline out of the sketchbook and onto public architecture, led by our public wall murals at Bengaluru's Freedom Park alongside original canvases and upcycled media.",
-    studioPhoto: null,
-    studioPhotoAlt: 'INGRAA STUDIO painting atelier and worktable',
-    studioPhotoWidth: 864,
-    studioPhotoHeight: 1080,
+    studioPhoto: 'assets/studio-artist.webp',
+    studioPhotoAlt: 'Surendra painting a portrait canvas at INGRAA STUDIO beside the Monochrome Buddha work',
+    studioPhotoWidth: 540,
+    studioPhotoHeight: 960,
     disciplineSummary:
       'Original handpaintings on canvas, hand-painted upcycled floppy discs, CDs & vinyl records, pen ink drawings, and custom commissions by INGRAA STUDIO.',
     exhibitions: [
