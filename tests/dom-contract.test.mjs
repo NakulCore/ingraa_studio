@@ -324,14 +324,14 @@ test('Mobile Right-Only Tinder Swipe Physics: under-card stack and directional d
   assert.doesNotMatch(js, /Math\.abs\(dx\)\s*>=\s*4[08][\s\S]*?(setHeroArtwork|stepLightbox)\(/);
 });
 
-test('Artist Evolution: Sketch to Wall Freedom Park section renders both stages uncropped', () => {
+test('Artist Evolution: Sketch to Wall Freedom Park section renders separate balanced stage cards', () => {
   const html = readRepoFile('index.html');
   const css = readRepoFile('styles.css');
   const js = readRepoFile('script.js');
 
   assert.match(html, /id="sketchToWallShowcase"/);
-  assert.match(css, /\.evolution-panel\s*\{/);
-  assert.match(css, /\.evolution-stage-grid\s*\{/);
-  assert.match(css, /\.evolution-card-frame img\s*\{[^}]*object-fit:\s*contain/);
+  assert.match(css, /\.evolution-section\s*\{/);
+  assert.match(css, /\.evolution-stage-card\s*\{/);
+  assert.match(css, /\.evolution-card-frame img\s*\{[^}]*object-fit:\s*cover/);
   assert.match(js, /function renderStudioEvolution\(/);
 });

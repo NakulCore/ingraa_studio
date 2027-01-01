@@ -913,54 +913,65 @@
 
     const sketches = Array.isArray(SKETCH_TO_WALL.sketches) ? SKETCH_TO_WALL.sketches : [];
     const murals = Array.isArray(SKETCH_TO_WALL.murals) ? SKETCH_TO_WALL.murals : [];
+    const satyagraha = murals[0];
+    const purnaSwaraj = murals[1];
+    const ahimsa = murals[2];
+    const industry = murals[3];
 
-    const renderCards = (items) => items.map((item) => `
-      <figure class="evolution-card">
-        <div class="evolution-card-frame">
-          <img src="${item.image}" width="${item.imageWidth}" height="${item.imageHeight}" loading="lazy" decoding="async" alt="${item.alt || item.title}" />
-        </div>
-        <figcaption class="evolution-card-cap">
-          <span class="mono-micro">${item.tag || ''}</span>
-          <strong>${item.title || ''}</strong>
-        </figcaption>
-      </figure>
-    `).join('');
+    const renderCard = (item, variantClass = '') => {
+      if (!item) return '';
+      return `
+        <figure class="evolution-card ${variantClass}">
+          <div class="evolution-card-frame">
+            <img src="${item.image}" width="${item.imageWidth}" height="${item.imageHeight}" loading="lazy" decoding="async" alt="${item.alt || item.title}" />
+          </div>
+          <figcaption class="evolution-card-cap">
+            <span class="mono-micro">${item.tag || ''}</span>
+            <strong>${item.title || ''}</strong>
+          </figcaption>
+        </figure>
+      `;
+    };
 
     showcase.innerHTML = `
       <div class="evolution-head">
         <div>
-          <span class="mono-tag">${SKETCH_TO_WALL.kicker || 'ARTIST EVOLUTION'}</span>
+          <span class="section-kicker">${SKETCH_TO_WALL.kicker || 'ARTIST EVOLUTION'}</span>
           <h3 class="evolution-title">${SKETCH_TO_WALL.title}</h3>
         </div>
         <p class="evolution-desc">${SKETCH_TO_WALL.description}</p>
       </div>
 
-      <div class="evolution-stages">
-        <div class="evolution-stage evolution-stage-sketches">
-          <div class="evolution-stage-head">
-            <span class="mono-micro">STAGE 01 · PENCIL &amp; INK</span>
-            <strong>Original Sketch Studies</strong>
-          </div>
-          <div class="evolution-stage-grid">
-            ${renderCards(sketches)}
-          </div>
+      <article class="evolution-stage-card glass-panel">
+        <div class="evolution-card-bar">
+          <span class="mono-tag">01 · PAPER &amp; INK STUDIES</span>
+          <strong>Original Portrait Sketches</strong>
         </div>
+        <div class="evolution-sketch-grid">
+          ${sketches.map((item) => renderCard(item)).join('')}
+        </div>
+      </article>
 
-        <div class="evolution-bridge" aria-hidden="true">
-          <span class="evolution-bridge-arrow">&#8594;</span>
-          <span class="mono-micro">EVOLVED</span>
+      <article class="evolution-stage-card glass-panel">
+        <div class="evolution-card-bar">
+          <span class="mono-tag">02 · FREEDOM PARK, BENGALURU</span>
+          <strong>From Pencil Strokes to Public Wall Display</strong>
         </div>
-
-        <div class="evolution-stage evolution-stage-murals">
-          <div class="evolution-stage-head">
-            <span class="mono-micro">STAGE 02 · PUBLIC DISPLAY</span>
-            <strong>Freedom Park Wall Murals</strong>
-          </div>
-          <div class="evolution-stage-grid">
-            ${renderCards(murals)}
+        <div class="evolution-murals-top">
+          ${renderCard(ahimsa, 'evolution-card-portrait')}
+          <div class="evolution-murals-right">
+            <div class="evolution-callout">
+              <span class="mono-micro">CIVIC SCALE TRANSITION</span>
+              <p>Each monochrome portrait study moved directly from paper onto outdoor civic walls in warm ochre and saffron tones celebrating India's freedom struggle.</p>
+            </div>
+            ${renderCard(satyagraha, 'evolution-card-wide')}
           </div>
         </div>
-      </div>
+        <div class="evolution-murals-bottom">
+          ${renderCard(purnaSwaraj, 'evolution-card-wide')}
+          ${renderCard(industry, 'evolution-card-wide')}
+        </div>
+      </article>
     `;
   }
 
