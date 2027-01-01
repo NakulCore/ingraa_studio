@@ -367,7 +367,10 @@ test('Artist Evolution: Sketch to Wall Freedom Park section renders separate bal
   assert.match(html, /2027 INGRAA STUDIO/);
   assert.match(html, /property="og:title"/);
   assert.match(html, /property="og:description"/);
-  assert.match(html, /property="og:image"/);
+  assert.match(html, /property="og:url"\s+content="https:\/\/ingraa\.studio\/"/);
+  assert.match(html, /property="og:image"\s+content="https:\/\/ingraa\.studio\/assets\/art-traditional-warrior\.webp"/);
+  assert.match(html, /name="twitter:image"\s+content="https:\/\/ingraa\.studio\/assets\/art-traditional-warrior\.webp"/);
+  assert.match(html, /rel="canonical"\s+href="https:\/\/ingraa\.studio\/"/);
   assert.match(html, /name="twitter:card"/);
 
   // Footer section shortcuts, Send via WhatsApp inquiry actions, and unified underscore Instagram handle

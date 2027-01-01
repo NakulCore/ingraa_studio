@@ -184,4 +184,6 @@ test('STUDIO_CONFIG and ARTWORKS use the handpaintings schema without architectu
   for (const drive of core.DONATION_DRIVES) {
     assert.ok(drive.id && drive.title && drive.accepts && drive.becomes && drive.ctaLabel && drive.prefill);
   }
+  assert.equal(core.STUDIO_CONFIG.siteUrl, 'https://ingraa.studio/');
+  assert.equal(core.STUDIO_CONFIG.instagramUrl, 'https://instagram.com/ingraa_studio');
 });

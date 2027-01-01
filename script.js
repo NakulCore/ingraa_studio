@@ -163,10 +163,11 @@
   }
 
   async function shareStudio() {
+    const shareUrl = STUDIO_CONFIG.siteUrl || window.location.href;
     const shareData = {
       title: STUDIO_CONFIG.name || 'INGRAA STUDIO',
       text: STUDIO_CONFIG.disciplineSummary || 'Original handpaintings and custom commissions by INGRAA STUDIO.',
-      url: window.location.href
+      url: shareUrl
     };
     if (navigator.share) {
       try {
@@ -177,7 +178,7 @@
       }
     }
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(shareUrl);
       showToast('Studio link copied');
     } catch {
       showToast('Copy link from your browser bar');
@@ -1084,7 +1085,7 @@
 
   function downloadVCard() {
     if (!CORE.buildVCard) return;
-    const vcf = CORE.buildVCard(STUDIO_CONFIG, window.location.href);
+    const vcf = CORE.buildVCard(STUDIO_CONFIG, STUDIO_CONFIG.siteUrl || window.location.href);
     const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
