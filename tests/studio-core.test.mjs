@@ -49,6 +49,13 @@ test('buildInquiryMailto guards unconfigured email and encodes configured mailto
   assert.ok(uri.startsWith('mailto:desk@ingraastudio.com?subject='));
   assert.ok(uri.includes(encodeURIComponent('IG-001 - Quiet Fracture')));
   assert.ok(uri.includes(encodeURIComponent('Checking availability.')));
+
+  assert.equal(core.buildInquiryWhatsApp(null, payload), null);
+  assert.equal(core.buildInquiryWhatsApp('no-digits', payload), null);
+  const waUri = core.buildInquiryWhatsApp('+91 97394 51047', payload);
+  assert.ok(waUri.startsWith('https://wa.me/919739451047?text='));
+  assert.ok(waUri.includes(encodeURIComponent('IG-001 - Quiet Fracture')));
+  assert.ok(waUri.includes(encodeURIComponent('Checking availability.')));
 });
 
 test('buildVCard outputs vCard 3.0 with real contact info and omits null placeholder lines', () => {

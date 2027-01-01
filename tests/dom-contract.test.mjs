@@ -369,4 +369,12 @@ test('Artist Evolution: Sketch to Wall Freedom Park section renders separate bal
   assert.match(html, /property="og:description"/);
   assert.match(html, /property="og:image"/);
   assert.match(html, /name="twitter:card"/);
+
+  // Footer section shortcuts, Send via WhatsApp inquiry actions, and unified underscore Instagram handle
+  assert.match(html, /class="footer-links"[\s\S]*?href="#sketchToWallShowcase"/);
+  assert.match(html, /class="footer-links"[\s\S]*?href="#donate"/);
+  assert.match(html, /id="contactWhatsappBtn"/);
+  assert.match(html, /id="inqWhatsappBtn"/);
+  assert.match(js, /buildInquiryWhatsApp/);
+  assert.doesNotMatch(js, /ingraa\.studio'/);
 });

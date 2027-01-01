@@ -911,6 +911,13 @@
     return `mailto:${target}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
+  function buildInquiryWhatsApp(whatsappNumber, payload = {}) {
+    const digits = cleanText(whatsappNumber).replace(/\D/g, '');
+    if (!digits) return null;
+
+    return `https://wa.me/${digits}?text=${encodeURIComponent(buildInquiryBrief(payload))}`;
+  }
+
   function escapeVCardField(val) {
     return cleanText(val).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
   }
@@ -978,6 +985,7 @@
     validateInquiryInput,
     buildInquiryBrief,
     buildInquiryMailto,
+    buildInquiryWhatsApp,
     buildVCard,
     parseDeepLinkHash
   };

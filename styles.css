@@ -2338,6 +2338,10 @@ html[data-theme="alabaster"] .icon-sun { display: none; }
   gap: 10px;
 }
 
+.summary-wa-btn {
+  grid-column: 1 / -1;
+}
+
 .summary-actions a[aria-disabled="true"] {
   border-style: dashed;
   color: var(--fg-soft);

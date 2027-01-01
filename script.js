@@ -1104,8 +1104,8 @@
     const emailVal = STUDIO_CONFIG.email;
     const waVal = STUDIO_CONFIG.whatsapp;
     const phoneVal = STUDIO_CONFIG.phone;
-    const igHandle = STUDIO_CONFIG.handle || '@ingraa.studio';
-    const igUrl = STUDIO_CONFIG.instagramUrl || 'https://instagram.com/ingraa.studio';
+    const igHandle = STUDIO_CONFIG.handle || '@ingraa_studio';
+    const igUrl = STUDIO_CONFIG.instagramUrl || 'https://instagram.com/ingraa_studio';
 
     const channels = [
       {
@@ -1193,6 +1193,7 @@
     const briefEl = document.getElementById(opts.briefId);
     const noteEl = document.getElementById(opts.noteId);
     const copyBtn = document.getElementById(opts.copyBtnId);
+    const whatsappBtn = opts.whatsappBtnId ? document.getElementById(opts.whatsappBtnId) : null;
     const mailtoBtn = document.getElementById(opts.mailtoBtnId);
     const resetBtn = document.getElementById(opts.resetBtnId);
     const nameInput = document.getElementById(opts.nameId);
@@ -1248,12 +1249,28 @@
 
       lastBrief = CORE.buildInquiryBrief ? CORE.buildInquiryBrief(payload) : payload.message;
       const mailtoUri = CORE.buildInquiryMailto ? CORE.buildInquiryMailto(STUDIO_CONFIG.email, payload) : null;
+      const waUri = CORE.buildInquiryWhatsApp ? CORE.buildInquiryWhatsApp(STUDIO_CONFIG.whatsapp, payload) : null;
 
       if (briefEl) briefEl.textContent = lastBrief;
       if (noteEl) {
-        noteEl.textContent = mailtoUri
-          ? 'Open this prepared brief in your mail app or copy it to paste into WhatsApp or DM.'
-          : 'Brief prepared locally. Studio email is currently a placeholder, so copy the brief below or add STUDIO_CONFIG.email.';
+        noteEl.textContent = waUri || mailtoUri
+          ? 'Send this prepared brief directly via WhatsApp, open it in your email app, or copy it.'
+          : 'Brief prepared locally. Copy the brief below or configure studio contact channels.';
+      }
+      if (whatsappBtn) {
+        if (waUri) {
+          whatsappBtn.href = waUri;
+          whatsappBtn.target = '_blank';
+          whatsappBtn.rel = 'noopener noreferrer';
+          whatsappBtn.setAttribute('aria-disabled', 'false');
+          whatsappBtn.textContent = 'Send via WhatsApp';
+        } else {
+          whatsappBtn.href = '#contact';
+          whatsappBtn.removeAttribute('target');
+          whatsappBtn.removeAttribute('rel');
+          whatsappBtn.setAttribute('aria-disabled', 'true');
+          whatsappBtn.textContent = 'WhatsApp Pending Config';
+        }
       }
       if (mailtoBtn) {
         if (mailtoUri) {
@@ -1270,13 +1287,26 @@
       if (errorEl) errorEl.hidden = true;
       form.hidden = true;
       if (summaryEl) summaryEl.hidden = false;
-      if (copyBtn) copyBtn.focus();
+      if (whatsappBtn && waUri) {
+        whatsappBtn.focus();
+      } else if (copyBtn) {
+        copyBtn.focus();
+      }
       showToast('Inquiry brief ready');
     });
 
     if (copyBtn) {
       copyBtn.addEventListener('click', () => {
         if (lastBrief) copyTextWithToast(lastBrief, 'Inquiry brief copied');
+      });
+    }
+
+    if (whatsappBtn) {
+      whatsappBtn.addEventListener('click', (e) => {
+        if (whatsappBtn.getAttribute('aria-disabled') === 'true') {
+          e.preventDefault();
+          showToast('Configure STUDIO_CONFIG.whatsapp to enable WhatsApp launch');
+        }
       });
     }
 
@@ -1390,6 +1420,7 @@
     errorId: 'contactError',
     briefId: 'contactBriefPreview',
     noteId: 'contactSummaryNote',
+    whatsappBtnId: 'contactWhatsappBtn',
     copyBtnId: 'contactCopyBriefBtn',
     mailtoBtnId: 'contactMailtoBtn',
     resetBtnId: 'contactResetBtn',
@@ -1408,6 +1439,7 @@
     errorId: 'formError',
     briefId: 'inqBriefPreview',
     noteId: 'inqSummaryNote',
+    whatsappBtnId: 'inqWhatsappBtn',
     copyBtnId: 'inqCopyBriefBtn',
     mailtoBtnId: 'inqMailtoBtn',
     resetBtnId: 'newInquiryBtn',
