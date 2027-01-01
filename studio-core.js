@@ -729,6 +729,45 @@
     }
   ];
 
+  const DONATION_DRIVES = [
+    {
+      id: 'floppy',
+      kicker: '01 · FLOPPY DISCS',
+      title: 'Floppy Discs',
+      accepts: 'Old 3.5-inch or 5.25-inch computer floppy discs (any condition, single discs or full stacks).',
+      becomes: 'Tiled into expressive character mosaics & pop portraits like Twenty Faces and Michael Jackson.',
+      ctaLabel: 'Donate Floppy Discs',
+      prefill: 'Media Donation: Old Floppy Discs'
+    },
+    {
+      id: 'gramophone',
+      kicker: '02 · GRAMOPHONE DISCS',
+      title: 'Gramophone & Vinyl Discs',
+      accepts: 'Scratched, warped, or unused 78 RPM shellac gramophone discs and vinyl LP records.',
+      becomes: 'Hand-painted directly across the record grooves into bold monochrome and cobalt collector tributes.',
+      ctaLabel: 'Donate Gramophone Discs',
+      prefill: 'Media Donation: Gramophone / Vinyl Discs'
+    },
+    {
+      id: 'cds',
+      kicker: '03 · CDs & DVDs',
+      title: 'Old CDs & Optical Discs',
+      accepts: 'Music CDs, software install discs, blanks, and scratched DVDs ready to leave desk drawers.',
+      becomes: 'Transformed into framed radial geometric mandala ensembles such as Upcycle Art 1 & 2.',
+      ctaLabel: 'Donate Old CDs',
+      prefill: 'Media Donation: Old CDs / DVDs'
+    },
+    {
+      id: 'vintage',
+      kicker: '04 · MORE VINTAGE MEDIA',
+      title: 'Cassettes, Film & Relics',
+      accepts: 'Audio cassettes, film reels, wooden panels, typewriter keys, and textured vintage items.',
+      becomes: 'Reimagined inside mixed-media canvases, giving forgotten everyday objects a permanent second life.',
+      ctaLabel: 'Offer Other Media',
+      prefill: 'Media Donation: Vintage / Mixed Media'
+    }
+  ];
+
   function pad2(n) {
     return String(n).padStart(2, '0');
   }
@@ -852,6 +891,7 @@
   return {
     STUDIO_CONFIG,
     SKETCH_TO_WALL,
+    DONATION_DRIVES,
     ARTWORKS,
     pad2,
     isValidEmail,

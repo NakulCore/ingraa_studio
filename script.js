@@ -8,6 +8,7 @@
   const CORE = window.INGRAA_CORE || {};
   const STUDIO_CONFIG = CORE.STUDIO_CONFIG || {};
   const SKETCH_TO_WALL = CORE.SKETCH_TO_WALL || null;
+  const DONATION_DRIVES = CORE.DONATION_DRIVES || [];
   const ARTWORKS = CORE.ARTWORKS || [];
 
   // State
@@ -997,6 +998,48 @@
     `;
   }
 
+  function getDonateIcon(id) {
+    if (id === 'floppy') {
+      return '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 3h11l3 3v15H5V3Z" /><rect x="8" y="3" width="7" height="5" /><rect x="8" y="13" width="8" height="6" rx="1" /></svg>';
+    }
+    if (id === 'gramophone') {
+      return '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="2.4" /><path d="M7.5 8.5a6.5 6.5 0 0 1 9 0" /></svg>';
+    }
+    if (id === 'cds') {
+      return '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="2.8" /><line x1="12" y1="3" x2="12" y2="9.2" /></svg>';
+    }
+    return '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="12" rx="2" /><circle cx="8.5" cy="12" r="1.8" /><circle cx="15.5" cy="12" r="1.8" /><line x1="10.3" y1="12" x2="13.7" y2="12" /></svg>';
+  }
+
+  function renderDonateSection() {
+    const grid = document.getElementById('donateGrid');
+    if (!grid || !Array.isArray(DONATION_DRIVES) || DONATION_DRIVES.length === 0) return;
+
+    grid.innerHTML = DONATION_DRIVES.map((item) => `
+      <article class="donate-card glass-panel">
+        <div class="donate-card-top">
+          <span class="mono-micro">${item.kicker}</span>
+          <span class="donate-icon">${getDonateIcon(item.id)}</span>
+        </div>
+        <h3>${item.title}</h3>
+        <p class="donate-accepts">${item.accepts}</p>
+        <p class="donate-becomes">
+          <span class="mono-micro">SECOND LIFE AS ART</span>
+          ${item.becomes}
+        </p>
+        <div class="donate-actions">
+          <button type="button" class="btn-glass donate-cta-btn" data-donate-ref="${item.prefill}">${item.ctaLabel}</button>
+        </div>
+      </article>
+    `).join('');
+
+    grid.querySelectorAll('[data-donate-ref]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        openInquiry('Donate Media', btn.dataset.donateRef || 'Media Donation', e.currentTarget);
+      });
+    });
+  }
+
   // ==================== CONTACT DESK, VCARD & UNIFIED INQUIRY ====================
   async function copyTextWithToast(text, successMsg) {
     try {
@@ -1237,7 +1280,8 @@
     'Buy Original': 'Share which painting you are interested in, preferred framing, or shipping city...',
     'Custom Commission': 'Share wall dimensions, room lighting photos, palette mood, and target timeline...',
     'Studio Viewing': 'Share your preferred date window to visit and inspect works in natural light...',
-    'Gallery / Press': 'Share exhibition schedule, publication context, or loan inquiry...'
+    'Gallery / Press': 'Share exhibition schedule, publication context, or loan inquiry...',
+    'Donate Media': 'Share what you have (e.g. approx count of floppy discs, CDs, or vinyl records) and your city / drop-off area...'
   };
 
   intentChips.forEach((chip) => {
@@ -1268,6 +1312,10 @@
     formError.hidden = true;
     inqDiscipline.value = discipline;
     inqReference.value = reference;
+    const inqMsgInput = document.getElementById('inqMessage');
+    if (inqMsgInput && intentPlaceholders[discipline]) {
+      inqMsgInput.placeholder = intentPlaceholders[discipline];
+    }
     inquiryDrawer.hidden = false;
     document.body.classList.add('modal-open');
     if (releaseFocusTrap) releaseFocusTrap();
@@ -1443,6 +1491,7 @@
   renderGallery();
   renderStudioAbout();
   renderStudioEvolution();
+  renderDonateSection();
   renderContactDesk();
   applyDeepLink(window.location.hash);
 })();

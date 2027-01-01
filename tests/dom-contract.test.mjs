@@ -121,6 +121,12 @@ test('About & Guarded Exhibitions: painting atelier framing, 2 painting practice
   assert.match(html, /id="studioMetaTraining"/);
   assert.doesNotMatch(html, /id="studioMetaHours"|HOURS PLACEHOLDER/);
   assert.match(html, /id="studioExhibitionsList"/);
+  assert.match(html, /id="donate"/);
+  assert.match(html, /id="donateGrid"/);
+  assert.match(html, /value="Donate Media"/);
+  assert.match(css, /\.donate-section\s*\{/);
+  assert.match(css, /\.donate-card\s*\{/);
+  assert.match(js, /function renderDonateSection\(/);
 
   // Hardcoded fake exhibition rows must be removed and guarded via STUDIO_CONFIG.exhibitions
   assert.doesNotMatch(html, /Quiet Concrete \/ Group Salon|Kala Ghoda Design Preview/);

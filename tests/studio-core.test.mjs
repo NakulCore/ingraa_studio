@@ -168,4 +168,13 @@ test('STUDIO_CONFIG and ARTWORKS use the handpaintings schema without architectu
   );
   assert.ok(totalBytes < 1700 * 1024, `Expected total artwork WebP assets < 1700 KB, got ${Math.round(totalBytes / 1024)} KB`);
   assert.equal(bwCount, 4);
+
+  assert.ok(Array.isArray(core.DONATION_DRIVES) && core.DONATION_DRIVES.length === 4);
+  const joinedDrives = core.DONATION_DRIVES.map((d) => `${d.title} ${d.accepts}`).join(' ');
+  assert.match(joinedDrives, /Floppy/i);
+  assert.match(joinedDrives, /Gramophone/i);
+  assert.match(joinedDrives, /CD/i);
+  for (const drive of core.DONATION_DRIVES) {
+    assert.ok(drive.id && drive.title && drive.accepts && drive.becomes && drive.ctaLabel && drive.prefill);
+  }
 });
