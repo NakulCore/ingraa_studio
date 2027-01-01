@@ -136,12 +136,15 @@ test('STUDIO_CONFIG and ARTWORKS use the handpaintings schema without architectu
   }
 
   assert.equal(core.ARTWORKS.length, 22);
-  const validCategories = new Set(['canvas', 'upcycled', 'ink']);
+  assert.equal(core.ARTWORKS[0].id, 'ig-001');
+  const validCategories = new Set(['canvas', 'floppy', 'gramophone', 'upcycled', 'ink']);
+  const categoryCounts = { canvas: 0, floppy: 0, gramophone: 0, upcycled: 0, ink: 0 };
   let bwCount = 0;
 
   let totalBytes = 0;
   for (const art of core.ARTWORKS) {
     assert.ok(validCategories.has(art.category), `Unexpected category: ${art.category}`);
+    categoryCounts[art.category] += 1;
     assert.ok(typeof art.availability === 'string' && art.availability.length > 0);
     assert.ok(typeof art.framed === 'string' && art.framed.length > 0);
     assert.ok(typeof art.detailOrigin === 'string' && art.detailOrigin.length > 0);
@@ -157,6 +160,12 @@ test('STUDIO_CONFIG and ARTWORKS use the handpaintings schema without architectu
     assert.ok(Number.isInteger(art.imageWidth) && art.imageWidth > 0 && art.imageWidth <= 1120);
     assert.ok(Number.isInteger(art.imageHeight) && art.imageHeight > 0 && art.imageHeight <= 1120);
   }
+  assert.deepEqual(categoryCounts, { canvas: 13, floppy: 4, gramophone: 2, upcycled: 2, ink: 1 });
+  // Verify organized grouping after the 3 hero highlights
+  assert.deepEqual(
+    core.ARTWORKS.slice(3, 12).map((a) => a.category),
+    ['floppy', 'floppy', 'floppy', 'floppy', 'gramophone', 'gramophone', 'upcycled', 'upcycled', 'ink']
+  );
   assert.ok(totalBytes < 1700 * 1024, `Expected total artwork WebP assets < 1700 KB, got ${Math.round(totalBytes / 1024)} KB`);
   assert.equal(bwCount, 4);
 });

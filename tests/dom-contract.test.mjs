@@ -75,9 +75,13 @@ test('True Color, Painting Categories & GPU-Composited Ambience Engine', () => {
   assert.doesNotMatch(html, /class="filter-bar"[^>]*role="tablist"/);
   assert.match(html, /class="filter-bar"[^>]*role="group"/);
   assert.match(html, /class="filter-pill is-active"[^>]*data-filter="all"[^>]*aria-pressed="true"/);
-  for (const cat of ['all', 'canvas', 'upcycled', 'ink', 'bw', 'saved']) {
+  for (const cat of ['all', 'floppy', 'gramophone', 'upcycled', 'canvas', 'ink', 'bw', 'saved']) {
     assert.match(html, new RegExp(`data-filter="${cat}"`), `Missing filter button ${cat}`);
   }
+  assert.match(html, /Floppy Discs/);
+  assert.match(html, /Gramophone Discs/);
+  assert.match(html, /Upcycle Art/);
+  assert.doesNotMatch(html, /Upcycled Media/);
   for (const oldCat of ['relief', 'monolith', 'photo', 'paper', 'mixed']) {
     assert.doesNotMatch(html, new RegExp(`data-filter="${oldCat}"`), `Stale filter button ${oldCat}`);
   }
