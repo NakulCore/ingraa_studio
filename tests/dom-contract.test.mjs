@@ -336,3 +336,29 @@ test('Artist Evolution: Sketch to Wall Freedom Park section renders separate bal
   assert.match(css, /\.evolution-card-frame img\s*\{[^}]*object-fit:\s*cover/);
   assert.match(js, /function renderStudioEvolution\(/);
 });
+
+test('Mobile-First IRL Shell: artwork-first hero, flush chrome, unobstructed cards, and snap-scroll evolution', () => {
+  const html = readRepoFile('index.html');
+  const css = readRepoFile('styles.css');
+  const js = readRepoFile('script.js');
+
+  // Native flush top nav & anchored bottom dock on mobile (zero floating corner bleed-through)
+  assert.match(css, /@media\s*\(max-width:\s*860px\)[\s\S]*?\.glass-nav-wrap\s*\{[^}]*top:\s*0/);
+  assert.match(css, /@media\s*\(max-width:\s*860px\)[\s\S]*?\.mobile-bottom-dock\s*\{[^}]*bottom:\s*0/);
+
+  // Artwork showcase leads above the fold on mobile
+  assert.match(css, /@media\s*\(max-width:\s*860px\)[\s\S]*?\.hero-visual\s*\{[^}]*order:\s*-1/);
+
+  // Tactile press state & interactive pointer cursor
+  assert.match(css, /button:not\(\[disabled\]\)/);
+  assert.match(css, /:active\b/);
+
+  // Bookmark save sits in the card footer bar instead of overlapping artwork images
+  assert.match(css, /\.card-save-btn\s*\{[^}]*bottom:/);
+  assert.doesNotMatch(css, /\.view-plates\s+\.card-save-btn\s*\{[^}]*top:/);
+
+  // Horizontal swipe track for Sketch-to-Wall on narrow mobile
+  assert.match(css, /\.evolution-sketch-grid[\s\S]*?scroll-snap-type:\s*x/);
+  assert.match(js, /is-placeholder-frame/);
+  assert.match(html, /Swipe card to browse/i);
+});
