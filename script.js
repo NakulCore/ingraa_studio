@@ -7,6 +7,7 @@
 
   const CORE = window.INGRAA_CORE || {};
   const STUDIO_CONFIG = CORE.STUDIO_CONFIG || {};
+  const SKETCH_TO_WALL = CORE.SKETCH_TO_WALL || null;
   const ARTWORKS = CORE.ARTWORKS || [];
 
   // State
@@ -906,6 +907,63 @@
     }
   }
 
+  function renderStudioEvolution() {
+    const showcase = document.getElementById('sketchToWallShowcase');
+    if (!showcase || !SKETCH_TO_WALL) return;
+
+    const sketches = Array.isArray(SKETCH_TO_WALL.sketches) ? SKETCH_TO_WALL.sketches : [];
+    const murals = Array.isArray(SKETCH_TO_WALL.murals) ? SKETCH_TO_WALL.murals : [];
+
+    const renderCards = (items) => items.map((item) => `
+      <figure class="evolution-card">
+        <div class="evolution-card-frame">
+          <img src="${item.image}" width="${item.imageWidth}" height="${item.imageHeight}" loading="lazy" decoding="async" alt="${item.alt || item.title}" />
+        </div>
+        <figcaption class="evolution-card-cap">
+          <span class="mono-micro">${item.tag || ''}</span>
+          <strong>${item.title || ''}</strong>
+        </figcaption>
+      </figure>
+    `).join('');
+
+    showcase.innerHTML = `
+      <div class="evolution-head">
+        <div>
+          <span class="mono-tag">${SKETCH_TO_WALL.kicker || 'ARTIST EVOLUTION'}</span>
+          <h3 class="evolution-title">${SKETCH_TO_WALL.title}</h3>
+        </div>
+        <p class="evolution-desc">${SKETCH_TO_WALL.description}</p>
+      </div>
+
+      <div class="evolution-stages">
+        <div class="evolution-stage evolution-stage-sketches">
+          <div class="evolution-stage-head">
+            <span class="mono-micro">STAGE 01 · PENCIL &amp; INK</span>
+            <strong>Original Sketch Studies</strong>
+          </div>
+          <div class="evolution-stage-grid">
+            ${renderCards(sketches)}
+          </div>
+        </div>
+
+        <div class="evolution-bridge" aria-hidden="true">
+          <span class="evolution-bridge-arrow">&#8594;</span>
+          <span class="mono-micro">EVOLVED</span>
+        </div>
+
+        <div class="evolution-stage evolution-stage-murals">
+          <div class="evolution-stage-head">
+            <span class="mono-micro">STAGE 02 · PUBLIC DISPLAY</span>
+            <strong>Freedom Park Wall Murals</strong>
+          </div>
+          <div class="evolution-stage-grid">
+            ${renderCards(murals)}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   // ==================== CONTACT DESK, VCARD & UNIFIED INQUIRY ====================
   async function copyTextWithToast(text, successMsg) {
     try {
@@ -1351,6 +1409,7 @@
   updateSavedCounter();
   renderGallery();
   renderStudioAbout();
+  renderStudioEvolution();
   renderContactDesk();
   applyDeepLink(window.location.hash);
 })();

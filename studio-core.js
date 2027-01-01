@@ -21,20 +21,103 @@
     tagline: 'Original Handpaintings',
     handle: '@ingraa_studio',
     instagramUrl: 'https://instagram.com/ingraa_studio',
-    locationLabel: 'India',
+    locationLabel: 'Bengaluru, India',
     email: 'ingraa.studio@gmail.com',
     whatsapp: '+91 97394 51047',
     phone: '+91 96203 97711',
     address: null,
     hours: null,
-    founderBio: null,
+    founderBio:
+      "From intimate pencil strokes on paper to monumental civic walls: INGRAA STUDIO evolved by carrying high-contrast portrait discipline out of the sketchbook and onto public architecture, led by our public wall murals at Bengaluru's Freedom Park alongside original canvases and upcycled media.",
     studioPhoto: null,
     studioPhotoAlt: 'INGRAA STUDIO painting atelier and worktable',
     studioPhotoWidth: 864,
     studioPhotoHeight: 1080,
     disciplineSummary:
       'Original handpaintings on canvas, hand-painted upcycled floppy discs, CDs & vinyl records, pen ink drawings, and custom commissions by INGRAA STUDIO.',
-    exhibitions: []
+    exhibitions: [
+      {
+        year: 'Bengaluru',
+        title: 'From Sketch to Wall – Honouring the Freedom Fighters',
+        venue: 'Freedom Park, Bengaluru',
+        status: 'Public Mural'
+      }
+    ]
+  };
+
+  const SKETCH_TO_WALL = {
+    kicker: 'ARTIST EVOLUTION · FREEDOM PARK, BENGALURU',
+    title: 'From Sketch to Wall – Honouring the Freedom Fighters',
+    description:
+      "A collection of sketches inspired by India's freedom fighters, brought to life as a wall illustration at Bengaluru's Freedom Park. What began as pencil strokes evolved into a public display celebrating the courage and legacy of those who fought for India's freedom.",
+    sketches: [
+      {
+        title: 'Bhagat Singh',
+        tag: 'Sketch Study 01',
+        image: 'assets/journey-sketch-bhagat-singh.webp',
+        imageWidth: 631,
+        imageHeight: 960,
+        alt: 'Monochrome pencil and ink portrait study of Shaheed Bhagat Singh by INGRAA STUDIO'
+      },
+      {
+        title: 'Maulana Abul Kalam Azad',
+        tag: 'Sketch Study 02',
+        image: 'assets/journey-sketch-maulana-azad.webp',
+        imageWidth: 634,
+        imageHeight: 960,
+        alt: 'Monochrome pencil and ink portrait study of Maulana Abul Kalam Azad by INGRAA STUDIO'
+      },
+      {
+        title: 'Sardar Vallabhbhai Patel',
+        tag: 'Sketch Study 03',
+        image: 'assets/journey-sketch-sardar-patel.webp',
+        imageWidth: 634,
+        imageHeight: 960,
+        alt: 'Monochrome pencil and ink portrait study of Sardar Vallabhbhai Patel by INGRAA STUDIO'
+      },
+      {
+        title: 'Mahatma Gandhi',
+        tag: 'Sketch Study 04',
+        image: 'assets/journey-sketch-gandhi.webp',
+        imageWidth: 622,
+        imageHeight: 960,
+        alt: 'Full-figure monochrome ink and pencil study of Mahatma Gandhi walking with his staff by INGRAA STUDIO'
+      }
+    ],
+    murals: [
+      {
+        title: 'Satyagraha Wall: Shastri, Bhagat Singh & Nehru',
+        tag: 'Wall Illustration 01',
+        image: 'assets/journey-wall-satyagraha.webp',
+        imageWidth: 960,
+        imageHeight: 625,
+        alt: "Freedom Park Bengaluru Satyagraha wall mural featuring Lal Bahadur Shastri, Bhagat Singh, and Jawaharlal Nehru by INGRAA STUDIO"
+      },
+      {
+        title: 'Purna Swaraj Wall: Azad, Patel & Peace',
+        tag: 'Wall Illustration 02',
+        image: 'assets/journey-wall-purna-swaraj.webp',
+        imageWidth: 960,
+        imageHeight: 686,
+        alt: "Freedom Park Bengaluru Purna Swaraj wall mural featuring Maulana Abul Kalam Azad, Sardar Vallabhbhai Patel, and a peace dove by INGRAA STUDIO"
+      },
+      {
+        title: 'Ahimsa Wall: Nonviolence & March',
+        tag: 'Wall Illustration 03',
+        image: 'assets/journey-wall-ahimsa.webp',
+        imageWidth: 602,
+        imageHeight: 960,
+        alt: "Freedom Park Bengaluru Ahimsa Nonviolence wall mural featuring Mahatma Gandhi by INGRAA STUDIO"
+      },
+      {
+        title: 'Courage, Conviction & Industry Wall',
+        tag: 'Wall Illustration 04',
+        image: 'assets/journey-wall-industry.webp',
+        imageWidth: 960,
+        imageHeight: 576,
+        alt: "Freedom Park Bengaluru civic progress and industry wall illustration depicting dams, agriculture, and Sir M. Visvesvaraya by INGRAA STUDIO"
+      }
+    ]
   };
 
   const ARTWORKS = [
@@ -756,6 +839,7 @@
 
   return {
     STUDIO_CONFIG,
+    SKETCH_TO_WALL,
     ARTWORKS,
     pad2,
     isValidEmail,

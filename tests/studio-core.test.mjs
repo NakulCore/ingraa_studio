@@ -98,16 +98,31 @@ test('STUDIO_CONFIG and ARTWORKS use the handpaintings schema without architectu
 
   const serialized = JSON.stringify({
     STUDIO_CONFIG: core.STUDIO_CONFIG,
-    ARTWORKS: core.ARTWORKS
+    ARTWORKS: core.ARTWORKS,
+    SKETCH_TO_WALL: core.SKETCH_TO_WALL
   });
   assert.equal(serialized.includes('\u2014'), false, 'Found em dash in studio data');
 
   assert.equal(core.STUDIO_CONFIG.tagline, 'Original Handpaintings');
+  assert.equal(core.STUDIO_CONFIG.locationLabel, 'Bengaluru, India');
   assert.equal(core.STUDIO_CONFIG.email, 'ingraa.studio@gmail.com');
   assert.equal(core.STUDIO_CONFIG.whatsapp, '+91 97394 51047');
   assert.equal(core.STUDIO_CONFIG.phone, '+91 96203 97711');
   assert.equal(core.STUDIO_CONFIG.studioPhoto, null);
-  assert.deepEqual(core.STUDIO_CONFIG.exhibitions, []);
+  assert.ok(typeof core.STUDIO_CONFIG.founderBio === 'string' && core.STUDIO_CONFIG.founderBio.includes('Freedom Park'));
+  assert.equal(core.STUDIO_CONFIG.exhibitions.length, 1);
+  assert.equal(core.STUDIO_CONFIG.exhibitions[0].venue, 'Freedom Park, Bengaluru');
+
+  assert.ok(core.SKETCH_TO_WALL && typeof core.SKETCH_TO_WALL.title === 'string');
+  assert.ok(core.SKETCH_TO_WALL.description.includes("Bengaluru's Freedom Park"));
+  assert.equal(core.SKETCH_TO_WALL.sketches.length, 4);
+  assert.equal(core.SKETCH_TO_WALL.murals.length, 4);
+  for (const frame of [...core.SKETCH_TO_WALL.sketches, ...core.SKETCH_TO_WALL.murals]) {
+    assert.ok(frame.image.endsWith('.webp'));
+    assert.equal(fs.existsSync(path.join(root, frame.image)), true, `Missing journey asset: ${frame.image}`);
+    assert.ok(Number.isInteger(frame.imageWidth) && frame.imageWidth > 0);
+    assert.ok(Number.isInteger(frame.imageHeight) && frame.imageHeight > 0);
+  }
 
   assert.equal(core.ARTWORKS.length, 22);
   const validCategories = new Set(['canvas', 'upcycled', 'ink']);

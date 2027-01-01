@@ -257,7 +257,7 @@ test('Review fixes: Saved-modal focus lock, Alabaster AA contrast, visible previ
   // 5-8. Cleanup of dead fallback copy, unused CSS/assets, semantic button phrasing, zoom-out click, aria-current
   assert.doesNotMatch(js, /spatial architecture/i);
   assert.doesNotMatch(css, /\.btn-arrow\b|\.hero-meta-bar\b|\.meta-dot\b|\.frame-shine\b|\.hud-dot\b/);
-  assert.doesNotMatch(js, /<button[^>]+class="art-card-trigger"[\s\S]*?<h3/);
+  assert.doesNotMatch(js, /<button[^>]+class="art-card-trigger">(?:(?!<\/button>)[\s\S])*?<h3/);
   assert.match(js, /lightboxImg\.addEventListener\('click'/);
   assert.match(js, /aria-current/);
   assert.doesNotMatch(html, /<h4>Inquiry Brief Ready<\/h4>/);
@@ -322,4 +322,16 @@ test('Mobile Right-Only Tinder Swipe Physics: under-card stack and directional d
   assert.match(js, /touchmove/);
   // Must NOT trigger card advance on negative (left) dx swipe
   assert.doesNotMatch(js, /Math\.abs\(dx\)\s*>=\s*4[08][\s\S]*?(setHeroArtwork|stepLightbox)\(/);
+});
+
+test('Artist Evolution: Sketch to Wall Freedom Park section renders both stages uncropped', () => {
+  const html = readRepoFile('index.html');
+  const css = readRepoFile('styles.css');
+  const js = readRepoFile('script.js');
+
+  assert.match(html, /id="sketchToWallShowcase"/);
+  assert.match(css, /\.evolution-panel\s*\{/);
+  assert.match(css, /\.evolution-stage-grid\s*\{/);
+  assert.match(css, /\.evolution-card-frame img\s*\{[^}]*object-fit:\s*contain/);
+  assert.match(js, /function renderStudioEvolution\(/);
 });
