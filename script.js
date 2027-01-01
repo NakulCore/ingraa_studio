@@ -37,7 +37,6 @@
   const heroMediaStage = document.getElementById('heroMediaStage');
   const heroImg = document.getElementById('heroImg');
   const heroUnderImg = document.getElementById('heroUnderImg');
-  const heroPlateMeta = document.getElementById('heroPlateMeta');
   const heroSlideCounter = document.getElementById('heroSlideCounter');
   const heroPlateTitle = document.getElementById('heroPlateTitle');
   const heroInspectBtn = document.getElementById('heroInspectBtn');
@@ -441,9 +440,6 @@
       heroImg.alt = art.alt;
     }
     syncStackUnderImage(heroUnderImg, heroArtworkIndex, 1);
-    if (heroPlateMeta) {
-      heroPlateMeta.textContent = `FEATURED · ${art.code}`;
-    }
     if (heroSlideCounter) {
       heroSlideCounter.textContent = `${pad2(heroArtworkIndex + 1)} / ${pad2(ARTWORKS.length)}`;
     }

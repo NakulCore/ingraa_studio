@@ -285,7 +285,6 @@ test('Hero Picture Scroller & Aligned Gallery Grid: prev/next hero scrolling and
   for (const id of [
     'heroMediaStage',
     'heroImg',
-    'heroPlateMeta',
     'heroPlateTitle',
     'heroInspectBtn',
     'heroPrevBtn',
@@ -294,6 +293,9 @@ test('Hero Picture Scroller & Aligned Gallery Grid: prev/next hero scrolling and
   ]) {
     assert.ok(html.includes(`id="${id}"`), `Missing #${id} in index.html`);
   }
+  assert.ok(!html.includes('id="heroPlateMeta"'), 'heroPlateMeta (FEATURED · IG-###) must be removed');
+  assert.doesNotMatch(html, /FEATURED\s*·/);
+  assert.doesNotMatch(js, /FEATURED\s*·/);
 
   assert.match(css, /\.hero-img-wrap\s*\{[^}]*width:\s*100%/);
   assert.match(css, /\.hero-img-wrap img\s*\{[^}]*object-fit:\s*contain/);
