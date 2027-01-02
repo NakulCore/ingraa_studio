@@ -20,7 +20,7 @@
     name: 'INGRAA STUDIO',
     tagline: 'Original Handpaintings',
     artistName: 'Surendra Kumar (Suri)',
-    siteUrl: 'https://ingraa.studio/',
+    siteUrl: 'https://www.ingraa.studio/',
     handle: '@ingraa_studio',
     instagramUrl: 'https://instagram.com/ingraa_studio',
     locationLabel: 'Bengaluru, India',

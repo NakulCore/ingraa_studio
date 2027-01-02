@@ -367,14 +367,14 @@ test('Artist Evolution: Sketch to Wall Freedom Park section renders separate bal
   assert.match(html, /2027 INGRAA STUDIO/);
   assert.match(html, /property="og:title"/);
   assert.match(html, /property="og:description"/);
-  assert.match(html, /property="og:url"\s+content="https:\/\/ingraa\.studio\/"/);
-  assert.match(html, /property="og:image"\s+content="https:\/\/ingraa\.studio\/assets\/ingraa-og-preview\.jpg"/);
+  assert.match(html, /property="og:url"\s+content="https:\/\/www\.ingraa\.studio\/"/);
+  assert.match(html, /property="og:image"\s+content="https:\/\/www\.ingraa\.studio\/assets\/ingraa-og-preview\.jpg"/);
   assert.match(html, /property="og:image:type"\s+content="image\/jpeg"/);
   assert.match(html, /property="og:image:width"\s+content="1200"/);
   assert.match(html, /property="og:image:height"\s+content="630"/);
-  assert.match(html, /name="twitter:image"\s+content="https:\/\/ingraa\.studio\/assets\/ingraa-og-preview\.jpg"/);
+  assert.match(html, /name="twitter:image"\s+content="https:\/\/www\.ingraa\.studio\/assets\/ingraa-og-preview\.jpg"/);
   assert.equal(fs.existsSync(path.join(root, 'assets/ingraa-og-preview.jpg')), true);
-  assert.match(html, /rel="canonical"\s+href="https:\/\/ingraa\.studio\/"/);
+  assert.match(html, /rel="canonical"\s+href="https:\/\/www\.ingraa\.studio\/"/);
   assert.match(html, /name="twitter:card"/);
 
   // Footer section shortcuts, Send via WhatsApp inquiry actions, and unified underscore Instagram handle
